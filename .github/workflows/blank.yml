@@ -1,36 +1,29 @@
-# Dies ist ein grundlegender Workflow, der Ihnen den Sieg in Aktionen erleicht
+# Grundlegender GitHub-Actions-Workflow
+name: CI
 
-Name: CI
+# Steuerung, wann der Workflow ausgeführt wird
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
 
-# Steuert, wann der Workflow ausschütz wird
-ein:
-  # Löst den Workflow bei Push- oder Pull-Request-Ereignissen aus, jedoch nur für den „Haupt“-Zweig
-  drücken:
-    Zweige: [ "Haupt" ]
-  Pull_Anfrage:
-    Zweige: [ "Haupt" ]
+# Ein Workflow-Lauf besteht aus einem oder mehreren Jobs
+jobs:
+  build:
+    # Typ des Runners
+    runs-on: ubuntu-latest
 
-  # Ermächtigung Sienen, diese Workflow manuell über die Registerkarte Aktionen auszuführen
-  Workflow_Versand:
+    # Schritte werden innerhalb dieses Jobs der Reihe nach ausgeführt
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
 
-# Ein Workflow-Lauf aus einem oder mehreren Jobs, die sequenziell oder parallel ausgeführten Stellenangebote
-Jobs:
-  # Dieser Workflow enthält einen einzelnen Jobnamen „Build“
-  bauen:
-    # Der Runner-Typ, auf dem der Job außergührt wird
-    anläufe: ubuntu-latest
+      - name: Einzeiliges Skript ausführen
+        run: echo "Hallo Welt!"
 
-    # Schritte stellen eine Abfolge von Aufgaben dar, die im Rahmen des Jobs außergewöhnlich werden
-    Schritte:
-      # Überprüft Ihr Repository unter $GITHUB_WORKSPACE, damit Ihr Job darauf zugreifen kann
-      - Verwendet: Aktionen/checkout@v4
-
-      # Für einen einzelnen Befehl mit der Runner-Shell aus
-      - Name: Für Sie sind ein einzeiliges Skript aus
-        laufen: Echo Hallo Welt!
-
-      # Für eine Reife von Befehlen mit der Runner-Shell aus
-      - Name: Für Sie ein mehrzeiliges Skript aus
-        laufen: |
-          echo Für Ihre weiteren Aktionen zum Ersten Hinzu,
-          Echotest und Bereitstellung Ihr Projekt.
+      - name: Mehrzeiliges Skript ausführen
+        run: |
+          echo "Weitere Aktionen hinzufügen"
+          echo "Testen und Bereitstellen des Projekts"
