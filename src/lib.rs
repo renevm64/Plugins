@@ -31,35 +31,17 @@ fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
         .filter(|pick| pick["type"] == "body")
         .and_then(|pick| pick["name"].as_str())
         .ok_or_else(|| invalid("body", "Bitte genau einen Körper auswählen"))?;
-    let face = params["point"]
+    let point = params["point"]
         .as_array()
         .and_then(|picks| picks.first())
-        .filter(|pick| pick["type"] == "face")
-        .ok_or_else(|| {
-            invalid(
-                "point",
-                "Bitte das Bohrpunkt-Feld aktivieren und einen Punkt auf einer Fläche auswählen",
-            )
-        })?;
-    let face_body = face["body"]
+        .filter(|pick| pick["type"] == "external_sketch_point")
+        .ok_or_else(|| invalid("point", "Bitte einen vorhandenen Skizzenpunkt auswählen"))?;
+    let sketch = point["sketch"]
+        .as_u64()
+        .ok_or_else(|| invalid("point", "Der Skizzenpunkt enthält keine gültige Skizzen-ID"))?;
+    let point_id = point["id"]
         .as_str()
-        .ok_or_else(|| invalid("point", "Die Flächenauswahl enthält keinen Körper"))?;
-    if face_body != body {
-        return Err(invalid(
-            "point",
-            "Die ausgewählte Fläche muss zum ausgewählten Körper gehören",
-        ));
-    }
-    let point = face["point"]
-        .as_array()
-        .filter(|point| point.len() == 3 && point.iter().all(Value::is_number))
-        .ok_or_else(|| {
-            invalid(
-                "point",
-                "Der Flächenklick enthält keinen gültigen Bohrpunkt",
-            )
-        })?;
-    let position = Value::Array(point.clone());
+        .ok_or_else(|| invalid("point", "Der Skizzenpunkt enthält keine gültige Punkt-ID"))?;
 
     let insert_id = params["insert_id"].as_str().unwrap_or("m3-standard");
     let hole_mode = params["hole_mode"].as_str().unwrap_or("blind");
@@ -85,9 +67,11 @@ fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
 
     let diameter = nominal_diameter + manual_offset;
     let mut args = json!({
-        "position": position,
         "body": body,
         "targets": [body],
+        "sketch": sketch,
+        "points": [point_id],
+        "single": true,
         "diameter": diameter,
         "type": if chamfer > 0.0 { "countersink" } else { "simple" },
         "name": format!("MeltFit {insert_id}")
@@ -120,7 +104,7 @@ mod tests {
     fn builds_a_blind_countersunk_hole_on_the_selected_body() {
         let args = hole_command_args(&json!({
             "body": [{"type":"body","name":"Plate"}],
-            "point": [{"type":"face","body":"Plate","index":2,"point":[10,20,5]}],
+            "point": [{"type":"external_sketch_point","sketch":2,"id":"p3"}],
             "insert_id":"m3-standard",
             "hole_mode":"blind",
             "melt_pocket_mm":1.0,
@@ -128,9 +112,12 @@ mod tests {
         }))
         .unwrap();
 
-        assert_eq!(args["position"], json!([10, 20, 5]));
+        assert!(args.get("position").is_none());
         assert_eq!(args["body"], "Plate");
         assert_eq!(args["targets"], json!(["Plate"]));
+        assert_eq!(args["sketch"], 2);
+        assert_eq!(args["points"], json!(["p3"]));
+        assert_eq!(args["single"], true);
         assert_eq!(args["diameter"], 4.2);
         assert_eq!(args["depth"], 6.7);
         assert_eq!(args["cs_diameter"], 5.0);
@@ -138,23 +125,10 @@ mod tests {
     }
 
     #[test]
-    fn rejects_a_face_from_another_body() {
-        let error = hole_command_args(&json!({
-            "body": [{"type":"body","name":"Plate"}],
-            "point": [{"type":"face","body":"Other","point":[10,20,5]}],
-            "insert_id":"m3-standard",
-            "hole_mode":"through"
-        }))
-        .unwrap_err();
-
-        assert!(format!("{error:?}").contains("ausgewählten Körper"));
-    }
-
-    #[test]
     fn builds_a_through_hole_without_depth_or_countersink() {
         let args = hole_command_args(&json!({
             "body": [{"type":"body","name":"Plate"}],
-            "point": [{"type":"face","body":"Plate","point":[10,20,5]}],
+            "point": [{"type":"external_sketch_point","sketch":8,"id":"p1"}],
             "insert_id":"m4-short",
             "hole_mode":"through",
             "chamfer_mm":0
@@ -162,6 +136,8 @@ mod tests {
         .unwrap();
 
         assert_eq!(args["diameter"], 5.8);
+        assert_eq!(args["sketch"], 8);
+        assert_eq!(args["points"], json!(["p1"]));
         assert!(args.get("depth").is_none());
         assert_eq!(args["type"], "simple");
         assert!(args.get("cs_diameter").is_none());
@@ -176,6 +152,6 @@ mod tests {
         }))
         .unwrap_err();
 
-        assert!(format!("{error:?}").contains("Bohrpunkt-Feld aktivieren"));
+        assert!(format!("{error:?}").contains("Skizzenpunkt"));
     }
 }
