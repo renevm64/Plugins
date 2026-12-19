@@ -1,0 +1,33 @@
+name: Build SolidCraft Plugin
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Rust installieren
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+
+      - name: cargo-component installieren
+        run: cargo install cargo-component --locked
+
+      - name: Plugin bauen
+        run: |
+          cargo component build --release
+          cp target/wasm32-wasip2/release/meltfit_inserts.wasm plugin.wasm
+          zip -j meltfit-inserts.zip plugin.json plugin.wasm
+
+      - name: Installations-ZIP veröffentlichen
+        uses: actions/upload-artifact@v4
+        with:
+          name: meltfit-inserts
+          path: meltfit-inserts.zip

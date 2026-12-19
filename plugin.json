@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Erstellt maßhaltige Bohrungen für M3-, M4- und M5-Einpresshülsen mit 3D-Druck-Toleranz, Einführfase, Schmelztasche und optionalem Stützdom.",
   "capabilities": [
-    "commands@0.2"
+    "commands@0.1"
   ],
   "runtime": {
     "module": "plugin.wasm",
