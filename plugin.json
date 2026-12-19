@@ -2,7 +2,7 @@
   "id": "meltfit-inserts",
   "name": "MeltFit Einpresshülsen (M3–M5)",
   "version": "0.1.0",
-  "description": "Erstellt maßhaltige Bohrungen für M3-, M4- und M5-Einpresshülsen mit 3D-Druck-Toleranz, Einführfase, Schmelztasche und optionalem Stützdom.",
+  "description": "Erstellt eine M3-, M4- oder M5-Einpresshülsen-Bohrung auf einem ausgewählten Körper und Flächenpunkt.",
   "capabilities": [
     "commands@0.1"
   ],
@@ -14,12 +14,36 @@
         "effect": "edit",
         "input_schema": {
           "type": "object",
+          "x-solidcraft-field-order": "declared",
           "required": [
+            "body",
+            "face",
             "insert_id",
-            "material",
             "hole_mode"
           ],
           "properties": {
+            "body": {
+              "type": "array",
+              "title": "Körper auswählen",
+              "description": "Wähle genau den Körper, in den die Einpresshülse eingesetzt werden soll.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": ["body"]
+              }
+            },
+            "face": {
+              "type": "array",
+              "title": "Bohrungsposition",
+              "description": "Wähle einen Punkt auf der Fläche des ausgewählten Körpers.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": ["face"]
+              }
+            },
             "insert_id": {
               "type": "string",
               "title": "Einpresshülse",
@@ -32,25 +56,6 @@
                 "m5-standard"
               ],
               "default": "m3-standard"
-            },
-            "material": {
-              "type": "string",
-              "title": "Filament-Material",
-              "enum": [
-                "pla",
-                "petg",
-                "abs_asa",
-                "pa_nylon"
-              ],
-              "default": "pla"
-            },
-            "nozzle_mm": {
-              "type": "number",
-              "title": "Düsendurchmesser",
-              "default": 0.4,
-              "minimum": 0.2,
-              "maximum": 0.8,
-              "unit": "mm"
             },
             "manual_offset_mm": {
               "type": "number",
@@ -85,29 +90,20 @@
               "maximum": 1,
               "unit": "mm"
             },
-            "include_boss": {
-              "type": "boolean",
-              "title": "Stützdom erzeugen",
-              "default": true
-            },
-            "boss_wall_mm": {
+            "melt_pocket_mm": {
               "type": "number",
-              "title": "Stützdom-Wandstärke",
-              "default": 2,
-              "minimum": 1.2,
-              "maximum": 4,
+              "title": "Zusätzliche Sacklochtiefe",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 3,
               "unit": "mm"
             },
-            "center_x": {
+            "chamfer_mm": {
               "type": "number",
-              "title": "Position X",
-              "default": 0,
-              "unit": "mm"
-            },
-            "center_y": {
-              "type": "number",
-              "title": "Position Y",
-              "default": 0,
+              "title": "Einführfase (45°)",
+              "default": 0.4,
+              "minimum": 0,
+              "maximum": 1,
               "unit": "mm"
             }
           }
@@ -121,13 +117,7 @@
       }
     ],
     "commands": [
-      "sketch.create",
-      "sketch.circle.center",
-      "sketch.finish",
-      "solid.extrude",
-      "document.inspect",
-      "model.edges",
-      "solid.chamfer"
+      "solid.hole"
     ],
     "limits": {
       "fuel": 200000000,
