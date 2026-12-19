@@ -25,26 +25,44 @@ impl Guest for Plugin {
 }
 
 fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
-    let body = params["body"]
-        .as_array()
-        .and_then(|picks| picks.first())
+    let picks = params["picks"].as_array().ok_or_else(|| {
+        invalid(
+            "picks",
+            "Bitte zuerst den Körper und dann den Bohrpunkt anklicken",
+        )
+    })?;
+    let body = picks
+        .first()
+        .filter(|pick| pick["type"] == "body")
         .and_then(|pick| pick["name"].as_str())
-        .ok_or_else(|| invalid("body", "Bitte genau einen Körper auswählen"))?;
-    let face = params["face"]
-        .as_array()
-        .and_then(|picks| picks.first())
-        .ok_or_else(|| invalid("face", "Bitte einen Punkt auf einer Fläche auswählen"))?;
-    let face_body = face["body"].as_str().unwrap_or(body);
+        .ok_or_else(|| invalid("picks", "Der erste Klick muss den Zielkörper auswählen"))?;
+    let face = picks
+        .get(1)
+        .filter(|pick| pick["type"] == "face")
+        .ok_or_else(|| {
+            invalid(
+                "picks",
+                "Der zweite Klick muss den Bohrpunkt auf einer Fläche auswählen",
+            )
+        })?;
+    let face_body = face["body"]
+        .as_str()
+        .ok_or_else(|| invalid("picks", "Die Flächenauswahl enthält keinen Körper"))?;
     if face_body != body {
         return Err(invalid(
-            "face",
+            "picks",
             "Die ausgewählte Fläche muss zum ausgewählten Körper gehören",
         ));
     }
     let point = face["point"]
         .as_array()
         .filter(|point| point.len() == 3 && point.iter().all(Value::is_number))
-        .ok_or_else(|| invalid("face", "Die Flächenauswahl enthält keinen gültigen Punkt"))?;
+        .ok_or_else(|| {
+            invalid(
+                "picks",
+                "Der Flächenklick enthält keinen gültigen Bohrpunkt",
+            )
+        })?;
     let position = Value::Array(point.clone());
 
     let insert_id = params["insert_id"].as_str().unwrap_or("m3-standard");
@@ -105,8 +123,10 @@ mod tests {
     #[test]
     fn builds_a_blind_countersunk_hole_on_the_selected_body() {
         let args = hole_command_args(&json!({
-            "body": [{"type":"body","name":"Plate"}],
-            "face": [{"type":"face","body":"Plate","index":2,"point":[10,20,5]}],
+            "picks": [
+                {"type":"body","name":"Plate"},
+                {"type":"face","body":"Plate","index":2,"point":[10,20,5]}
+            ],
             "insert_id":"m3-standard",
             "hole_mode":"blind",
             "melt_pocket_mm":1.0,
@@ -126,8 +146,10 @@ mod tests {
     #[test]
     fn rejects_a_face_from_another_body() {
         let error = hole_command_args(&json!({
-            "body": [{"type":"body","name":"Plate"}],
-            "face": [{"type":"face","body":"Other","point":[10,20,5]}],
+            "picks": [
+                {"type":"body","name":"Plate"},
+                {"type":"face","body":"Other","point":[10,20,5]}
+            ],
             "insert_id":"m3-standard",
             "hole_mode":"through"
         }))
@@ -139,8 +161,10 @@ mod tests {
     #[test]
     fn builds_a_through_hole_without_depth_or_countersink() {
         let args = hole_command_args(&json!({
-            "body": [{"type":"body","name":"Plate"}],
-            "face": [{"type":"face","body":"Plate","point":[10,20,5]}],
+            "picks": [
+                {"type":"body","name":"Plate"},
+                {"type":"face","body":"Plate","point":[10,20,5]}
+            ],
             "insert_id":"m4-short",
             "hole_mode":"through",
             "chamfer_mm":0
@@ -151,5 +175,20 @@ mod tests {
         assert!(args.get("depth").is_none());
         assert_eq!(args["type"], "simple");
         assert!(args.get("cs_diameter").is_none());
+    }
+
+    #[test]
+    fn requires_body_then_face_picks() {
+        let error = hole_command_args(&json!({
+            "picks": [
+                {"type":"face","body":"Plate","point":[10,20,5]},
+                {"type":"body","name":"Plate"}
+            ],
+            "insert_id":"m3-standard",
+            "hole_mode":"through"
+        }))
+        .unwrap_err();
+
+        assert!(format!("{error:?}").contains("erste Klick"));
     }
 }

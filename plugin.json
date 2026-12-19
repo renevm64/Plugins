@@ -1,8 +1,8 @@
 {
   "id": "meltfit-inserts",
   "name": "MeltFit Einpresshülsen (M3–M5)",
-  "version": "0.1.0",
-  "description": "Erstellt eine M3-, M4- oder M5-Einpresshülsen-Bohrung auf einem ausgewählten Körper und Flächenpunkt.",
+  "version": "0.1.1",
+  "description": "Erstellt eine M3-, M4- oder M5-Einpresshülsen-Bohrung durch Auswahl des Körpers und anschließenden Klick auf den Bohrpunkt.",
   "capabilities": [
     "commands@0.1"
   ],
@@ -14,34 +14,21 @@
         "effect": "edit",
         "input_schema": {
           "type": "object",
-          "x-solidcraft-field-order": "declared",
           "required": [
-            "body",
-            "face",
+            "picks",
             "insert_id",
             "hole_mode"
           ],
           "properties": {
-            "body": {
+            "picks": {
               "type": "array",
-              "title": "Körper auswählen",
-              "description": "Wähle genau den Körper, in den die Einpresshülse eingesetzt werden soll.",
-              "minItems": 1,
-              "maxItems": 1,
+              "title": "Körper und Bohrpunkt auswählen",
+              "description": "Klicke zuerst den Körper und danach direkt den gewünschten Bohrpunkt auf seiner Fläche.",
+              "minItems": 2,
+              "maxItems": 2,
               "x-solidcraft-selection": {
                 "version": 1,
-                "accept": ["body"]
-              }
-            },
-            "face": {
-              "type": "array",
-              "title": "Bohrungsposition",
-              "description": "Wähle einen Punkt auf der Fläche des ausgewählten Körpers.",
-              "minItems": 1,
-              "maxItems": 1,
-              "x-solidcraft-selection": {
-                "version": 1,
-                "accept": ["face"]
+                "accept": ["body", "face"]
               }
             },
             "insert_id": {
@@ -77,22 +64,6 @@
             "melt_pocket_mm": {
               "type": "number",
               "title": "Schmelztasche (Sackloch)",
-              "default": 1,
-              "minimum": 0,
-              "maximum": 3,
-              "unit": "mm"
-            },
-            "chamfer_mm": {
-              "type": "number",
-              "title": "Einführfase (45°)",
-              "default": 0.4,
-              "minimum": 0,
-              "maximum": 1,
-              "unit": "mm"
-            },
-            "melt_pocket_mm": {
-              "type": "number",
-              "title": "Zusätzliche Sacklochtiefe",
               "default": 1,
               "minimum": 0,
               "maximum": 3,
