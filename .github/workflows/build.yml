@@ -23,7 +23,7 @@ jobs:
       - name: Plugin bauen
         run: |
           cargo component build --release
-          cp target/wasm32-wasip2/release/meltfit_inserts.wasm plugin.wasm
+          cp target/wasm32-wasip1/release/meltfit_inserts.wasm plugin.wasm
           zip -j meltfit-inserts.zip plugin.json plugin.wasm
 
       - name: Installations-ZIP veröffentlichen
