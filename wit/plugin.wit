@@ -7,6 +7,7 @@ interface types {
     variant plugin-error {
         permission-denied(string),
         command-failed(command-failure),
+        limit-exceeded(string),
         invalid-manifest(field-failure),
         invalid-input(field-failure),
         trap(string),
