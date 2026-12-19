@@ -1,8 +1,8 @@
 {
   "id": "meltfit-inserts",
   "name": "MeltFit Einpresshülsen (M3–M5)",
-  "version": "0.1.1",
-  "description": "Erstellt eine M3-, M4- oder M5-Einpresshülsen-Bohrung durch Auswahl des Körpers und anschließenden Klick auf den Bohrpunkt.",
+  "version": "0.1.2",
+  "description": "Erstellt eine M3-, M4- oder M5-Einpresshülsen-Bohrung mit getrennt auswählbarem Körper und Bohrpunkt.",
   "capabilities": [
     "commands@0.1"
   ],
@@ -15,20 +15,32 @@
         "input_schema": {
           "type": "object",
           "required": [
-            "picks",
+            "body",
+            "point",
             "insert_id",
             "hole_mode"
           ],
           "properties": {
-            "picks": {
+            "body": {
               "type": "array",
-              "title": "Körper und Bohrpunkt auswählen",
-              "description": "Klicke zuerst den Körper und danach direkt den gewünschten Bohrpunkt auf seiner Fläche.",
-              "minItems": 2,
-              "maxItems": 2,
+              "title": "Körper auswählen",
+              "description": "Wähle den Körper, in den die Einpresshülse eingesetzt werden soll.",
+              "minItems": 1,
+              "maxItems": 1,
               "x-solidcraft-selection": {
                 "version": 1,
-                "accept": ["body", "face"]
+                "accept": ["body"]
+              }
+            },
+            "point": {
+              "type": "array",
+              "title": "Bohrpunkt auswählen",
+              "description": "Klicke zuerst dieses Feld an und danach den gewünschten Punkt auf der Fläche des ausgewählten Körpers.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": ["face"]
               }
             },
             "insert_id": {

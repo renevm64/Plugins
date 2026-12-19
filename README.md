@@ -1,6 +1,6 @@
 # MeltFit Einpresshülsen (M3–M5)
 
-Im Plugin-Dialog ist ein gemeinsames Auswahlfeld aktiv: Klicke zuerst den **Körper** und danach direkt den **Bohrpunkt auf der gewünschten Fläche**. Ein Umschalten zwischen Auswahlfeldern ist nicht nötig. Das Plugin erstellt die Bohrung am angeklickten Punkt mit SolidCrafts Hole-Befehl, einschließlich optionaler 90°-Einführfase.
+Im Plugin-Dialog wählst du den **Körper** im ersten Feld. Danach klickst du das Feld **Bohrpunkt auswählen** an und anschließend den gewünschten Punkt auf der Körperfläche. Das Plugin erstellt die Bohrung am angeklickten Punkt mit SolidCrafts Hole-Befehl, einschließlich optionaler 90°-Einführfase.
 
 ## Aktive Standardwerte im Paket
 

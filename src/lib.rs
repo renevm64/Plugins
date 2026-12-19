@@ -25,32 +25,28 @@ impl Guest for Plugin {
 }
 
 fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
-    let picks = params["picks"].as_array().ok_or_else(|| {
-        invalid(
-            "picks",
-            "Bitte zuerst den Körper und dann den Bohrpunkt anklicken",
-        )
-    })?;
-    let body = picks
-        .first()
+    let body = params["body"]
+        .as_array()
+        .and_then(|picks| picks.first())
         .filter(|pick| pick["type"] == "body")
         .and_then(|pick| pick["name"].as_str())
-        .ok_or_else(|| invalid("picks", "Der erste Klick muss den Zielkörper auswählen"))?;
-    let face = picks
-        .get(1)
+        .ok_or_else(|| invalid("body", "Bitte genau einen Körper auswählen"))?;
+    let face = params["point"]
+        .as_array()
+        .and_then(|picks| picks.first())
         .filter(|pick| pick["type"] == "face")
         .ok_or_else(|| {
             invalid(
-                "picks",
-                "Der zweite Klick muss den Bohrpunkt auf einer Fläche auswählen",
+                "point",
+                "Bitte das Bohrpunkt-Feld aktivieren und einen Punkt auf einer Fläche auswählen",
             )
         })?;
     let face_body = face["body"]
         .as_str()
-        .ok_or_else(|| invalid("picks", "Die Flächenauswahl enthält keinen Körper"))?;
+        .ok_or_else(|| invalid("point", "Die Flächenauswahl enthält keinen Körper"))?;
     if face_body != body {
         return Err(invalid(
-            "picks",
+            "point",
             "Die ausgewählte Fläche muss zum ausgewählten Körper gehören",
         ));
     }
@@ -59,7 +55,7 @@ fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
         .filter(|point| point.len() == 3 && point.iter().all(Value::is_number))
         .ok_or_else(|| {
             invalid(
-                "picks",
+                "point",
                 "Der Flächenklick enthält keinen gültigen Bohrpunkt",
             )
         })?;
@@ -123,10 +119,8 @@ mod tests {
     #[test]
     fn builds_a_blind_countersunk_hole_on_the_selected_body() {
         let args = hole_command_args(&json!({
-            "picks": [
-                {"type":"body","name":"Plate"},
-                {"type":"face","body":"Plate","index":2,"point":[10,20,5]}
-            ],
+            "body": [{"type":"body","name":"Plate"}],
+            "point": [{"type":"face","body":"Plate","index":2,"point":[10,20,5]}],
             "insert_id":"m3-standard",
             "hole_mode":"blind",
             "melt_pocket_mm":1.0,
@@ -146,10 +140,8 @@ mod tests {
     #[test]
     fn rejects_a_face_from_another_body() {
         let error = hole_command_args(&json!({
-            "picks": [
-                {"type":"body","name":"Plate"},
-                {"type":"face","body":"Other","point":[10,20,5]}
-            ],
+            "body": [{"type":"body","name":"Plate"}],
+            "point": [{"type":"face","body":"Other","point":[10,20,5]}],
             "insert_id":"m3-standard",
             "hole_mode":"through"
         }))
@@ -161,10 +153,8 @@ mod tests {
     #[test]
     fn builds_a_through_hole_without_depth_or_countersink() {
         let args = hole_command_args(&json!({
-            "picks": [
-                {"type":"body","name":"Plate"},
-                {"type":"face","body":"Plate","point":[10,20,5]}
-            ],
+            "body": [{"type":"body","name":"Plate"}],
+            "point": [{"type":"face","body":"Plate","point":[10,20,5]}],
             "insert_id":"m4-short",
             "hole_mode":"through",
             "chamfer_mm":0
@@ -178,17 +168,14 @@ mod tests {
     }
 
     #[test]
-    fn requires_body_then_face_picks() {
+    fn requires_separate_body_and_point_picks() {
         let error = hole_command_args(&json!({
-            "picks": [
-                {"type":"face","body":"Plate","point":[10,20,5]},
-                {"type":"body","name":"Plate"}
-            ],
+            "body": [{"type":"body","name":"Plate"}],
             "insert_id":"m3-standard",
             "hole_mode":"through"
         }))
         .unwrap_err();
 
-        assert!(format!("{error:?}").contains("erste Klick"));
+        assert!(format!("{error:?}").contains("Bohrpunkt-Feld aktivieren"));
     }
 }
