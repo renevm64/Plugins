@@ -4,9 +4,10 @@ wit_bindgen::generate!({
 });
 
 use craft::plugin::commands;
-use craft::plugin::types::{FieldFailure, PluginError};
+use craft::plugin::types::{CommandFailure, FieldFailure, PluginError};
 use exports::craft::plugin::entry::Guest;
 use serde_json::{json, Value};
+use std::f64::consts::PI;
 
 struct Plugin;
 
@@ -76,15 +77,43 @@ impl Guest for Plugin {
         commands::run("solid.extrude", &extrude_args.to_string())?;
 
         if chamfer > 0.0 {
-            let _ = commands::run(
+            let inspection = run_json(
+                "document.inspect",
+                &json!({
+                    "bodies": "names",
+                    "timeline": false
+                }),
+            )?;
+            let mut matching_edges = Vec::new();
+            if let Some(bodies) = inspection["bodies"].as_array() {
+                for body in bodies.iter().filter_map(Value::as_str) {
+                    let edges = run_json("model.edges", &json!({"body": body}))?;
+                    if let Some(edges) = edges["edges"].as_array() {
+                        for edge in edges {
+                            if is_hole_rim(edge, center_x, center_y, diameter / 2.0) {
+                                if let Some(index) = edge["index"].as_u64() {
+                                    matching_edges.push(json!({"body": body, "index": index}));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if matching_edges.is_empty() {
+                return Err(invalid(
+                    "chamfer_mm",
+                    "Keine passende Bohrungskante auf der XY-Ebene gefunden",
+                ));
+            }
+            commands::run(
                 "solid.chamfer",
                 &json!({
-                    "edges": [[center_x, center_y, depth]],
+                    "edges": matching_edges,
                     "distance": chamfer,
-                    "body": "Einpresshülsen-Bohrung"
+                    "name": "Einführfase"
                 })
                 .to_string(),
-            );
+            )?;
         }
 
         Ok(json!({
@@ -98,6 +127,42 @@ impl Guest for Plugin {
     }
 }
 
+fn run_json(command: &str, args: &Value) -> Result<Value, PluginError> {
+    let response = commands::run(command, &args.to_string())?;
+    serde_json::from_str(&response).map_err(|error| {
+        PluginError::CommandFailed(CommandFailure {
+            command: command.into(),
+            reason: format!("SolidCraft gab ungültiges JSON zurück: {error}"),
+        })
+    })
+}
+
+fn is_hole_rim(edge: &Value, center_x: f64, center_y: f64, radius: f64) -> bool {
+    let Some(mid) = edge["mid"].as_array() else {
+        return false;
+    };
+    let Some(x) = mid.first().and_then(Value::as_f64) else {
+        return false;
+    };
+    let Some(y) = mid.get(1).and_then(Value::as_f64) else {
+        return false;
+    };
+    let Some(z) = mid.get(2).and_then(Value::as_f64) else {
+        return false;
+    };
+    let Some(length) = edge["length"].as_f64() else {
+        return false;
+    };
+    let radial_tolerance = 0.03_f64.max(radius * 0.005);
+    let length_tolerance = 0.05_f64.max(2.0 * PI * radius * 0.005);
+    let expected_length = 2.0 * PI * radius;
+    let radial_distance = (x - center_x).hypot(y - center_y);
+
+    (radial_distance - radius).abs() <= radial_tolerance
+        && z.abs() <= radial_tolerance
+        && (length - expected_length).abs() <= length_tolerance
+}
+
 fn invalid(field: &str, reason: impl ToString) -> PluginError {
     PluginError::InvalidInput(FieldFailure {
         field: field.into(),
@@ -106,3 +171,20 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 }
 
 export!(Plugin);
+
+#[cfg(test)]
+mod tests {
+    use super::is_hole_rim;
+    use serde_json::json;
+
+    #[test]
+    fn matches_only_the_requested_circle_on_the_xy_plane() {
+        let rim = json!({"mid": [2.1, 0.0, 0.0], "length": 2.0 * std::f64::consts::PI * 2.1});
+        let other_radius = json!({"mid": [2.2, 0.0, 0.0], "length": 2.0 * std::f64::consts::PI * 2.2});
+        let other_plane = json!({"mid": [2.1, 0.0, 5.0], "length": 2.0 * std::f64::consts::PI * 2.1});
+
+        assert!(is_hole_rim(&rim, 0.0, 0.0, 2.1));
+        assert!(!is_hole_rim(&other_radius, 0.0, 0.0, 2.1));
+        assert!(!is_hole_rim(&other_plane, 0.0, 0.0, 2.1));
+    }
+}

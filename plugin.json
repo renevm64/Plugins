@@ -125,6 +125,8 @@
       "sketch.circle.center",
       "sketch.finish",
       "solid.extrude",
+      "document.inspect",
+      "model.edges",
       "solid.chamfer"
     ],
     "limits": {
