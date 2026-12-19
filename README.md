@@ -24,14 +24,14 @@
 
 1. Rust & `cargo-component` installieren:
    ```bash
-   rustup target add wasm32-wasip2
+   rustup target add wasm32-unknown-unknown
    cargo install cargo-component
    ```
 2. Vor dem Build `wit/plugin.wit` und die Befehlsnamen in `src/lib.rs` mit `crates/craft-plugin/wit/plugin.wit` deiner SolidCraft-v0.68.0-Version abgleichen (repo: `tangency-labs/solidcraft`).
 3. Kompilieren und **flaches** Installations-ZIP erstellen (ohne Unterordner!):
    ```bash
-   cargo component build --release
-   cp target/wasm32-wasip2/release/meltfit_inserts.wasm plugin.wasm
+   cargo component build --release --target wasm32-unknown-unknown
+   cp target/wasm32-unknown-unknown/release/meltfit_inserts.wasm plugin.wasm
    zip -j meltfit-inserts.zip plugin.json plugin.wasm
    ```
 

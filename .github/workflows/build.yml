@@ -15,15 +15,15 @@ jobs:
       - name: Rust installieren
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-wasip2
+          targets: wasm32-unknown-unknown
 
       - name: cargo-component installieren
         run: cargo install cargo-component --locked
 
       - name: Plugin bauen
         run: |
-          cargo component build --release
-          cp target/wasm32-wasip1/release/meltfit_inserts.wasm plugin.wasm
+          cargo component build --release --target wasm32-unknown-unknown
+          cp target/wasm32-unknown-unknown/release/meltfit_inserts.wasm plugin.wasm
           zip -j meltfit-inserts.zip plugin.json plugin.wasm
 
       - name: Installations-ZIP veröffentlichen

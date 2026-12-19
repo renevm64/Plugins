@@ -48,6 +48,7 @@ pub mod craft {
             pub enum PluginError {
                 PermissionDenied(_rt::String),
                 CommandFailed(CommandFailure),
+                LimitExceeded(_rt::String),
                 InvalidManifest(FieldFailure),
                 InvalidInput(FieldFailure),
                 Trap(_rt::String),
@@ -66,6 +67,9 @@ pub mod craft {
                         }
                         PluginError::CommandFailed(e) => {
                             f.debug_tuple("PluginError::CommandFailed").field(e).finish()
+                        }
+                        PluginError::LimitExceeded(e) => {
+                            f.debug_tuple("PluginError::LimitExceeded").field(e).finish()
                         }
                         PluginError::InvalidManifest(e) => {
                             f.debug_tuple("PluginError::InvalidManifest")
@@ -149,7 +153,7 @@ pub mod craft {
                         wit_import3(ptr0.cast_mut(), len0, ptr1.cast_mut(), len1, ptr2)
                     };
                     let l4 = i32::from(*ptr2.add(0).cast::<u8>());
-                    let result34 = match l4 {
+                    let result37 = match l4 {
                         0 => {
                             let e = {
                                 let l5 = *ptr2
@@ -173,10 +177,10 @@ pub mod craft {
                                 let l8 = i32::from(
                                     *ptr2.add(::core::mem::size_of::<*const u8>()).cast::<u8>(),
                                 );
-                                use super::super::super::craft::plugin::types::PluginError as V33;
-                                let v33 = match l8 {
+                                use super::super::super::craft::plugin::types::PluginError as V36;
+                                let v36 = match l8 {
                                     0 => {
-                                        let e33 = {
+                                        let e36 = {
                                             let l9 = *ptr2
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -191,10 +195,10 @@ pub mod craft {
                                             );
                                             _rt::string_lift(bytes11)
                                         };
-                                        V33::PermissionDenied(e33)
+                                        V36::PermissionDenied(e36)
                                     }
                                     1 => {
-                                        let e33 = {
+                                        let e36 = {
                                             let l12 = *ptr2
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -224,10 +228,10 @@ pub mod craft {
                                                 reason: _rt::string_lift(bytes17),
                                             }
                                         };
-                                        V33::CommandFailed(e33)
+                                        V36::CommandFailed(e36)
                                     }
                                     2 => {
-                                        let e33 = {
+                                        let e36 = {
                                             let l18 = *ptr2
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -240,11 +244,17 @@ pub mod craft {
                                                 len20,
                                                 len20,
                                             );
+                                            _rt::string_lift(bytes20)
+                                        };
+                                        V36::LimitExceeded(e36)
+                                    }
+                                    3 => {
+                                        let e36 = {
                                             let l21 = *ptr2
-                                                .add(4 * ::core::mem::size_of::<*const u8>())
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l22 = *ptr2
-                                                .add(5 * ::core::mem::size_of::<*const u8>())
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len23 = l22;
                                             let bytes23 = _rt::Vec::from_raw_parts(
@@ -252,20 +262,11 @@ pub mod craft {
                                                 len23,
                                                 len23,
                                             );
-                                            super::super::super::craft::plugin::types::FieldFailure {
-                                                field: _rt::string_lift(bytes20),
-                                                reason: _rt::string_lift(bytes23),
-                                            }
-                                        };
-                                        V33::InvalidManifest(e33)
-                                    }
-                                    3 => {
-                                        let e33 = {
                                             let l24 = *ptr2
-                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .add(4 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l25 = *ptr2
-                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .add(5 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len26 = l25;
                                             let bytes26 = _rt::Vec::from_raw_parts(
@@ -273,11 +274,20 @@ pub mod craft {
                                                 len26,
                                                 len26,
                                             );
+                                            super::super::super::craft::plugin::types::FieldFailure {
+                                                field: _rt::string_lift(bytes23),
+                                                reason: _rt::string_lift(bytes26),
+                                            }
+                                        };
+                                        V36::InvalidManifest(e36)
+                                    }
+                                    4 => {
+                                        let e36 = {
                                             let l27 = *ptr2
-                                                .add(4 * ::core::mem::size_of::<*const u8>())
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l28 = *ptr2
-                                                .add(5 * ::core::mem::size_of::<*const u8>())
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len29 = l28;
                                             let bytes29 = _rt::Vec::from_raw_parts(
@@ -285,20 +295,11 @@ pub mod craft {
                                                 len29,
                                                 len29,
                                             );
-                                            super::super::super::craft::plugin::types::FieldFailure {
-                                                field: _rt::string_lift(bytes26),
-                                                reason: _rt::string_lift(bytes29),
-                                            }
-                                        };
-                                        V33::InvalidInput(e33)
-                                    }
-                                    4 => {
-                                        let e33 = {
                                             let l30 = *ptr2
-                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .add(4 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l31 = *ptr2
-                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .add(5 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len32 = l31;
                                             let bytes32 = _rt::Vec::from_raw_parts(
@@ -306,22 +307,43 @@ pub mod craft {
                                                 len32,
                                                 len32,
                                             );
-                                            _rt::string_lift(bytes32)
+                                            super::super::super::craft::plugin::types::FieldFailure {
+                                                field: _rt::string_lift(bytes29),
+                                                reason: _rt::string_lift(bytes32),
+                                            }
                                         };
-                                        V33::Trap(e33)
+                                        V36::InvalidInput(e36)
+                                    }
+                                    5 => {
+                                        let e36 = {
+                                            let l33 = *ptr2
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .cast::<*mut u8>();
+                                            let l34 = *ptr2
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .cast::<usize>();
+                                            let len35 = l34;
+                                            let bytes35 = _rt::Vec::from_raw_parts(
+                                                l33.cast(),
+                                                len35,
+                                                len35,
+                                            );
+                                            _rt::string_lift(bytes35)
+                                        };
+                                        V36::Trap(e36)
                                     }
                                     n => {
-                                        debug_assert_eq!(n, 5, "invalid enum discriminant");
-                                        V33::Cancelled
+                                        debug_assert_eq!(n, 6, "invalid enum discriminant");
+                                        V36::Cancelled
                                     }
                                 };
-                                v33
+                                v36
                             };
                             Err(e)
                         }
                         _ => _rt::invalid_enum_discriminant(),
                     };
-                    result34
+                    result37
                 }
             }
         }
@@ -488,7 +510,7 @@ pub mod craft {
                         wit_import3(ptr0.cast_mut(), len0, ptr1.cast_mut(), len1, ptr2)
                     };
                     let l4 = i32::from(*ptr2.add(0).cast::<u8>());
-                    let result34 = match l4 {
+                    let result37 = match l4 {
                         0 => {
                             let e = {
                                 let l5 = *ptr2
@@ -507,10 +529,10 @@ pub mod craft {
                                 let l8 = i32::from(
                                     *ptr2.add(::core::mem::size_of::<*const u8>()).cast::<u8>(),
                                 );
-                                use super::super::super::craft::plugin::types::PluginError as V33;
-                                let v33 = match l8 {
+                                use super::super::super::craft::plugin::types::PluginError as V36;
+                                let v36 = match l8 {
                                     0 => {
-                                        let e33 = {
+                                        let e36 = {
                                             let l9 = *ptr2
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -525,10 +547,10 @@ pub mod craft {
                                             );
                                             _rt::string_lift(bytes11)
                                         };
-                                        V33::PermissionDenied(e33)
+                                        V36::PermissionDenied(e36)
                                     }
                                     1 => {
-                                        let e33 = {
+                                        let e36 = {
                                             let l12 = *ptr2
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -558,10 +580,10 @@ pub mod craft {
                                                 reason: _rt::string_lift(bytes17),
                                             }
                                         };
-                                        V33::CommandFailed(e33)
+                                        V36::CommandFailed(e36)
                                     }
                                     2 => {
-                                        let e33 = {
+                                        let e36 = {
                                             let l18 = *ptr2
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -574,11 +596,17 @@ pub mod craft {
                                                 len20,
                                                 len20,
                                             );
+                                            _rt::string_lift(bytes20)
+                                        };
+                                        V36::LimitExceeded(e36)
+                                    }
+                                    3 => {
+                                        let e36 = {
                                             let l21 = *ptr2
-                                                .add(4 * ::core::mem::size_of::<*const u8>())
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l22 = *ptr2
-                                                .add(5 * ::core::mem::size_of::<*const u8>())
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len23 = l22;
                                             let bytes23 = _rt::Vec::from_raw_parts(
@@ -586,20 +614,11 @@ pub mod craft {
                                                 len23,
                                                 len23,
                                             );
-                                            super::super::super::craft::plugin::types::FieldFailure {
-                                                field: _rt::string_lift(bytes20),
-                                                reason: _rt::string_lift(bytes23),
-                                            }
-                                        };
-                                        V33::InvalidManifest(e33)
-                                    }
-                                    3 => {
-                                        let e33 = {
                                             let l24 = *ptr2
-                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .add(4 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l25 = *ptr2
-                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .add(5 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len26 = l25;
                                             let bytes26 = _rt::Vec::from_raw_parts(
@@ -607,11 +626,20 @@ pub mod craft {
                                                 len26,
                                                 len26,
                                             );
+                                            super::super::super::craft::plugin::types::FieldFailure {
+                                                field: _rt::string_lift(bytes23),
+                                                reason: _rt::string_lift(bytes26),
+                                            }
+                                        };
+                                        V36::InvalidManifest(e36)
+                                    }
+                                    4 => {
+                                        let e36 = {
                                             let l27 = *ptr2
-                                                .add(4 * ::core::mem::size_of::<*const u8>())
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l28 = *ptr2
-                                                .add(5 * ::core::mem::size_of::<*const u8>())
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len29 = l28;
                                             let bytes29 = _rt::Vec::from_raw_parts(
@@ -619,20 +647,11 @@ pub mod craft {
                                                 len29,
                                                 len29,
                                             );
-                                            super::super::super::craft::plugin::types::FieldFailure {
-                                                field: _rt::string_lift(bytes26),
-                                                reason: _rt::string_lift(bytes29),
-                                            }
-                                        };
-                                        V33::InvalidInput(e33)
-                                    }
-                                    4 => {
-                                        let e33 = {
                                             let l30 = *ptr2
-                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .add(4 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l31 = *ptr2
-                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .add(5 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len32 = l31;
                                             let bytes32 = _rt::Vec::from_raw_parts(
@@ -640,22 +659,43 @@ pub mod craft {
                                                 len32,
                                                 len32,
                                             );
-                                            _rt::string_lift(bytes32)
+                                            super::super::super::craft::plugin::types::FieldFailure {
+                                                field: _rt::string_lift(bytes29),
+                                                reason: _rt::string_lift(bytes32),
+                                            }
                                         };
-                                        V33::Trap(e33)
+                                        V36::InvalidInput(e36)
+                                    }
+                                    5 => {
+                                        let e36 = {
+                                            let l33 = *ptr2
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .cast::<*mut u8>();
+                                            let l34 = *ptr2
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .cast::<usize>();
+                                            let len35 = l34;
+                                            let bytes35 = _rt::Vec::from_raw_parts(
+                                                l33.cast(),
+                                                len35,
+                                                len35,
+                                            );
+                                            _rt::string_lift(bytes35)
+                                        };
+                                        V36::Trap(e36)
                                     }
                                     n => {
-                                        debug_assert_eq!(n, 5, "invalid enum discriminant");
-                                        V33::Cancelled
+                                        debug_assert_eq!(n, 6, "invalid enum discriminant");
+                                        V36::Cancelled
                                     }
                                 };
-                                v33
+                                v36
                             };
                             Err(e)
                         }
                         _ => _rt::invalid_enum_discriminant(),
                     };
-                    result34
+                    result37
                 }
             }
             #[allow(unused_unsafe, clippy::all)]
@@ -724,7 +764,7 @@ pub mod craft {
                         )
                     };
                     let l5 = i32::from(*ptr3.add(0).cast::<u8>());
-                    let result32 = match l5 {
+                    let result35 = match l5 {
                         0 => {
                             let e = ();
                             Ok(e)
@@ -734,10 +774,10 @@ pub mod craft {
                                 let l6 = i32::from(
                                     *ptr3.add(::core::mem::size_of::<*const u8>()).cast::<u8>(),
                                 );
-                                use super::super::super::craft::plugin::types::PluginError as V31;
-                                let v31 = match l6 {
+                                use super::super::super::craft::plugin::types::PluginError as V34;
+                                let v34 = match l6 {
                                     0 => {
-                                        let e31 = {
+                                        let e34 = {
                                             let l7 = *ptr3
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -752,10 +792,10 @@ pub mod craft {
                                             );
                                             _rt::string_lift(bytes9)
                                         };
-                                        V31::PermissionDenied(e31)
+                                        V34::PermissionDenied(e34)
                                     }
                                     1 => {
-                                        let e31 = {
+                                        let e34 = {
                                             let l10 = *ptr3
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -785,10 +825,10 @@ pub mod craft {
                                                 reason: _rt::string_lift(bytes15),
                                             }
                                         };
-                                        V31::CommandFailed(e31)
+                                        V34::CommandFailed(e34)
                                     }
                                     2 => {
-                                        let e31 = {
+                                        let e34 = {
                                             let l16 = *ptr3
                                                 .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
@@ -801,11 +841,17 @@ pub mod craft {
                                                 len18,
                                                 len18,
                                             );
+                                            _rt::string_lift(bytes18)
+                                        };
+                                        V34::LimitExceeded(e34)
+                                    }
+                                    3 => {
+                                        let e34 = {
                                             let l19 = *ptr3
-                                                .add(4 * ::core::mem::size_of::<*const u8>())
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l20 = *ptr3
-                                                .add(5 * ::core::mem::size_of::<*const u8>())
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len21 = l20;
                                             let bytes21 = _rt::Vec::from_raw_parts(
@@ -813,20 +859,11 @@ pub mod craft {
                                                 len21,
                                                 len21,
                                             );
-                                            super::super::super::craft::plugin::types::FieldFailure {
-                                                field: _rt::string_lift(bytes18),
-                                                reason: _rt::string_lift(bytes21),
-                                            }
-                                        };
-                                        V31::InvalidManifest(e31)
-                                    }
-                                    3 => {
-                                        let e31 = {
                                             let l22 = *ptr3
-                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .add(4 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l23 = *ptr3
-                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .add(5 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len24 = l23;
                                             let bytes24 = _rt::Vec::from_raw_parts(
@@ -834,11 +871,20 @@ pub mod craft {
                                                 len24,
                                                 len24,
                                             );
+                                            super::super::super::craft::plugin::types::FieldFailure {
+                                                field: _rt::string_lift(bytes21),
+                                                reason: _rt::string_lift(bytes24),
+                                            }
+                                        };
+                                        V34::InvalidManifest(e34)
+                                    }
+                                    4 => {
+                                        let e34 = {
                                             let l25 = *ptr3
-                                                .add(4 * ::core::mem::size_of::<*const u8>())
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l26 = *ptr3
-                                                .add(5 * ::core::mem::size_of::<*const u8>())
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len27 = l26;
                                             let bytes27 = _rt::Vec::from_raw_parts(
@@ -846,20 +892,11 @@ pub mod craft {
                                                 len27,
                                                 len27,
                                             );
-                                            super::super::super::craft::plugin::types::FieldFailure {
-                                                field: _rt::string_lift(bytes24),
-                                                reason: _rt::string_lift(bytes27),
-                                            }
-                                        };
-                                        V31::InvalidInput(e31)
-                                    }
-                                    4 => {
-                                        let e31 = {
                                             let l28 = *ptr3
-                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .add(4 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<*mut u8>();
                                             let l29 = *ptr3
-                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .add(5 * ::core::mem::size_of::<*const u8>())
                                                 .cast::<usize>();
                                             let len30 = l29;
                                             let bytes30 = _rt::Vec::from_raw_parts(
@@ -867,22 +904,43 @@ pub mod craft {
                                                 len30,
                                                 len30,
                                             );
-                                            _rt::string_lift(bytes30)
+                                            super::super::super::craft::plugin::types::FieldFailure {
+                                                field: _rt::string_lift(bytes27),
+                                                reason: _rt::string_lift(bytes30),
+                                            }
                                         };
-                                        V31::Trap(e31)
+                                        V34::InvalidInput(e34)
+                                    }
+                                    5 => {
+                                        let e34 = {
+                                            let l31 = *ptr3
+                                                .add(2 * ::core::mem::size_of::<*const u8>())
+                                                .cast::<*mut u8>();
+                                            let l32 = *ptr3
+                                                .add(3 * ::core::mem::size_of::<*const u8>())
+                                                .cast::<usize>();
+                                            let len33 = l32;
+                                            let bytes33 = _rt::Vec::from_raw_parts(
+                                                l31.cast(),
+                                                len33,
+                                                len33,
+                                            );
+                                            _rt::string_lift(bytes33)
+                                        };
+                                        V34::Trap(e34)
                                     }
                                     n => {
-                                        debug_assert_eq!(n, 5, "invalid enum discriminant");
-                                        V31::Cancelled
+                                        debug_assert_eq!(n, 6, "invalid enum discriminant");
+                                        V34::Cancelled
                                     }
                                 };
-                                v31
+                                v34
                             };
                             Err(e)
                         }
                         _ => _rt::invalid_enum_discriminant(),
                     };
-                    result32
+                    result35
                 }
             }
         }
@@ -958,9 +1016,9 @@ pub mod exports {
                         }
                         Err(e) => {
                             *ptr3.add(0).cast::<u8>() = (1i32) as u8;
-                            use super::super::super::super::craft::plugin::types::PluginError as V16;
+                            use super::super::super::super::craft::plugin::types::PluginError as V17;
                             match e {
-                                V16::PermissionDenied(e) => {
+                                V17::PermissionDenied(e) => {
                                     *ptr3
                                         .add(::core::mem::size_of::<*const u8>())
                                         .cast::<u8>() = (0i32) as u8;
@@ -975,7 +1033,7 @@ pub mod exports {
                                         .add(2 * ::core::mem::size_of::<*const u8>())
                                         .cast::<*mut u8>() = ptr5.cast_mut();
                                 }
-                                V16::CommandFailed(e) => {
+                                V17::CommandFailed(e) => {
                                     *ptr3
                                         .add(::core::mem::size_of::<*const u8>())
                                         .cast::<u8>() = (1i32) as u8;
@@ -1004,83 +1062,98 @@ pub mod exports {
                                         .add(4 * ::core::mem::size_of::<*const u8>())
                                         .cast::<*mut u8>() = ptr8.cast_mut();
                                 }
-                                V16::InvalidManifest(e) => {
+                                V17::LimitExceeded(e) => {
                                     *ptr3
                                         .add(::core::mem::size_of::<*const u8>())
                                         .cast::<u8>() = (2i32) as u8;
-                                    let super::super::super::super::craft::plugin::types::FieldFailure {
-                                        field: field9,
-                                        reason: reason9,
-                                    } = e;
-                                    let vec10 = (field9.into_bytes()).into_boxed_slice();
-                                    let ptr10 = vec10.as_ptr().cast::<u8>();
-                                    let len10 = vec10.len();
-                                    ::core::mem::forget(vec10);
+                                    let vec9 = (e.into_bytes()).into_boxed_slice();
+                                    let ptr9 = vec9.as_ptr().cast::<u8>();
+                                    let len9 = vec9.len();
+                                    ::core::mem::forget(vec9);
                                     *ptr3
                                         .add(3 * ::core::mem::size_of::<*const u8>())
-                                        .cast::<usize>() = len10;
+                                        .cast::<usize>() = len9;
                                     *ptr3
                                         .add(2 * ::core::mem::size_of::<*const u8>())
-                                        .cast::<*mut u8>() = ptr10.cast_mut();
-                                    let vec11 = (reason9.into_bytes()).into_boxed_slice();
-                                    let ptr11 = vec11.as_ptr().cast::<u8>();
-                                    let len11 = vec11.len();
-                                    ::core::mem::forget(vec11);
-                                    *ptr3
-                                        .add(5 * ::core::mem::size_of::<*const u8>())
-                                        .cast::<usize>() = len11;
-                                    *ptr3
-                                        .add(4 * ::core::mem::size_of::<*const u8>())
-                                        .cast::<*mut u8>() = ptr11.cast_mut();
+                                        .cast::<*mut u8>() = ptr9.cast_mut();
                                 }
-                                V16::InvalidInput(e) => {
+                                V17::InvalidManifest(e) => {
                                     *ptr3
                                         .add(::core::mem::size_of::<*const u8>())
                                         .cast::<u8>() = (3i32) as u8;
                                     let super::super::super::super::craft::plugin::types::FieldFailure {
-                                        field: field12,
-                                        reason: reason12,
+                                        field: field10,
+                                        reason: reason10,
                                     } = e;
-                                    let vec13 = (field12.into_bytes()).into_boxed_slice();
-                                    let ptr13 = vec13.as_ptr().cast::<u8>();
-                                    let len13 = vec13.len();
-                                    ::core::mem::forget(vec13);
+                                    let vec11 = (field10.into_bytes()).into_boxed_slice();
+                                    let ptr11 = vec11.as_ptr().cast::<u8>();
+                                    let len11 = vec11.len();
+                                    ::core::mem::forget(vec11);
                                     *ptr3
                                         .add(3 * ::core::mem::size_of::<*const u8>())
-                                        .cast::<usize>() = len13;
+                                        .cast::<usize>() = len11;
                                     *ptr3
                                         .add(2 * ::core::mem::size_of::<*const u8>())
-                                        .cast::<*mut u8>() = ptr13.cast_mut();
-                                    let vec14 = (reason12.into_bytes()).into_boxed_slice();
+                                        .cast::<*mut u8>() = ptr11.cast_mut();
+                                    let vec12 = (reason10.into_bytes()).into_boxed_slice();
+                                    let ptr12 = vec12.as_ptr().cast::<u8>();
+                                    let len12 = vec12.len();
+                                    ::core::mem::forget(vec12);
+                                    *ptr3
+                                        .add(5 * ::core::mem::size_of::<*const u8>())
+                                        .cast::<usize>() = len12;
+                                    *ptr3
+                                        .add(4 * ::core::mem::size_of::<*const u8>())
+                                        .cast::<*mut u8>() = ptr12.cast_mut();
+                                }
+                                V17::InvalidInput(e) => {
+                                    *ptr3
+                                        .add(::core::mem::size_of::<*const u8>())
+                                        .cast::<u8>() = (4i32) as u8;
+                                    let super::super::super::super::craft::plugin::types::FieldFailure {
+                                        field: field13,
+                                        reason: reason13,
+                                    } = e;
+                                    let vec14 = (field13.into_bytes()).into_boxed_slice();
                                     let ptr14 = vec14.as_ptr().cast::<u8>();
                                     let len14 = vec14.len();
                                     ::core::mem::forget(vec14);
                                     *ptr3
-                                        .add(5 * ::core::mem::size_of::<*const u8>())
+                                        .add(3 * ::core::mem::size_of::<*const u8>())
                                         .cast::<usize>() = len14;
                                     *ptr3
-                                        .add(4 * ::core::mem::size_of::<*const u8>())
+                                        .add(2 * ::core::mem::size_of::<*const u8>())
                                         .cast::<*mut u8>() = ptr14.cast_mut();
-                                }
-                                V16::Trap(e) => {
-                                    *ptr3
-                                        .add(::core::mem::size_of::<*const u8>())
-                                        .cast::<u8>() = (4i32) as u8;
-                                    let vec15 = (e.into_bytes()).into_boxed_slice();
+                                    let vec15 = (reason13.into_bytes()).into_boxed_slice();
                                     let ptr15 = vec15.as_ptr().cast::<u8>();
                                     let len15 = vec15.len();
                                     ::core::mem::forget(vec15);
                                     *ptr3
-                                        .add(3 * ::core::mem::size_of::<*const u8>())
+                                        .add(5 * ::core::mem::size_of::<*const u8>())
                                         .cast::<usize>() = len15;
                                     *ptr3
-                                        .add(2 * ::core::mem::size_of::<*const u8>())
+                                        .add(4 * ::core::mem::size_of::<*const u8>())
                                         .cast::<*mut u8>() = ptr15.cast_mut();
                                 }
-                                V16::Cancelled => {
+                                V17::Trap(e) => {
                                     *ptr3
                                         .add(::core::mem::size_of::<*const u8>())
                                         .cast::<u8>() = (5i32) as u8;
+                                    let vec16 = (e.into_bytes()).into_boxed_slice();
+                                    let ptr16 = vec16.as_ptr().cast::<u8>();
+                                    let len16 = vec16.len();
+                                    ::core::mem::forget(vec16);
+                                    *ptr3
+                                        .add(3 * ::core::mem::size_of::<*const u8>())
+                                        .cast::<usize>() = len16;
+                                    *ptr3
+                                        .add(2 * ::core::mem::size_of::<*const u8>())
+                                        .cast::<*mut u8>() = ptr16.cast_mut();
+                                }
+                                V17::Cancelled => {
+                                    *ptr3
+                                        .add(::core::mem::size_of::<*const u8>())
+                                        .cast::<u8>() = (6i32) as u8;
                                 }
                             }
                         }
@@ -1139,38 +1212,47 @@ pub mod exports {
                                         .add(3 * ::core::mem::size_of::<*const u8>())
                                         .cast::<usize>();
                                     _rt::cabi_dealloc(l10, l11, 1);
-                                    let l12 = *arg0
-                                        .add(4 * ::core::mem::size_of::<*const u8>())
-                                        .cast::<*mut u8>();
-                                    let l13 = *arg0
-                                        .add(5 * ::core::mem::size_of::<*const u8>())
-                                        .cast::<usize>();
-                                    _rt::cabi_dealloc(l12, l13, 1);
                                 }
                                 3 => {
-                                    let l14 = *arg0
+                                    let l12 = *arg0
                                         .add(2 * ::core::mem::size_of::<*const u8>())
                                         .cast::<*mut u8>();
-                                    let l15 = *arg0
+                                    let l13 = *arg0
                                         .add(3 * ::core::mem::size_of::<*const u8>())
                                         .cast::<usize>();
-                                    _rt::cabi_dealloc(l14, l15, 1);
-                                    let l16 = *arg0
+                                    _rt::cabi_dealloc(l12, l13, 1);
+                                    let l14 = *arg0
                                         .add(4 * ::core::mem::size_of::<*const u8>())
                                         .cast::<*mut u8>();
-                                    let l17 = *arg0
+                                    let l15 = *arg0
                                         .add(5 * ::core::mem::size_of::<*const u8>())
                                         .cast::<usize>();
-                                    _rt::cabi_dealloc(l16, l17, 1);
+                                    _rt::cabi_dealloc(l14, l15, 1);
                                 }
                                 4 => {
-                                    let l18 = *arg0
+                                    let l16 = *arg0
                                         .add(2 * ::core::mem::size_of::<*const u8>())
                                         .cast::<*mut u8>();
-                                    let l19 = *arg0
+                                    let l17 = *arg0
                                         .add(3 * ::core::mem::size_of::<*const u8>())
                                         .cast::<usize>();
+                                    _rt::cabi_dealloc(l16, l17, 1);
+                                    let l18 = *arg0
+                                        .add(4 * ::core::mem::size_of::<*const u8>())
+                                        .cast::<*mut u8>();
+                                    let l19 = *arg0
+                                        .add(5 * ::core::mem::size_of::<*const u8>())
+                                        .cast::<usize>();
                                     _rt::cabi_dealloc(l18, l19, 1);
+                                }
+                                5 => {
+                                    let l20 = *arg0
+                                        .add(2 * ::core::mem::size_of::<*const u8>())
+                                        .cast::<*mut u8>();
+                                    let l21 = *arg0
+                                        .add(3 * ::core::mem::size_of::<*const u8>())
+                                        .cast::<usize>();
+                                    _rt::cabi_dealloc(l20, l21, 1);
                                 }
                                 _ => {}
                             }
@@ -1311,31 +1393,31 @@ pub(crate) use __export_command_plugin_impl as export;
 )]
 #[doc(hidden)]
 #[allow(clippy::octal_escapes)]
-pub static __WIT_BINDGEN_COMPONENT_TYPE: [u8; 1027] = *b"\
-\0asm\x0d\0\x01\0\0\x19\x16wit-component-encoding\x04\0\x07\xfe\x06\x01A\x02\x01\
+pub static __WIT_BINDGEN_COMPONENT_TYPE: [u8; 1045] = *b"\
+\0asm\x0d\0\x01\0\0\x19\x16wit-component-encoding\x04\0\x07\x90\x07\x01A\x02\x01\
 A\x10\x01B\x08\x01s\x04\0\x04json\x03\0\0\x01r\x02\x07commands\x06reasons\x04\0\x0f\
 command-failure\x03\0\x02\x01r\x02\x05fields\x06reasons\x04\0\x0dfield-failure\x03\
-\0\x04\x01q\x06\x11permission-denied\x01s\0\x0ecommand-failed\x01\x03\0\x10inval\
-id-manifest\x01\x05\0\x0dinvalid-input\x01\x05\0\x04trap\x01s\0\x09cancelled\0\0\
-\x04\0\x0cplugin-error\x03\0\x06\x03\0\x18craft:plugin/types@0.1.0\x05\0\x02\x03\
-\0\0\x04json\x02\x03\0\0\x0cplugin-error\x01B\x07\x02\x03\x02\x01\x01\x04\0\x04j\
-son\x03\0\0\x02\x03\x02\x01\x02\x04\0\x0cplugin-error\x03\0\x02\x01j\x01\x01\x01\
-\x03\x01@\x02\x07commands\x04args\x01\0\x04\x04\0\x03run\x01\x05\x03\0\x1bcraft:\
-plugin/commands@0.1.0\x05\x03\x01B\x04\x01m\x04\x05debug\x04info\x04warn\x05erro\
-r\x04\0\x05level\x03\0\0\x01@\x02\x05level\x01\x07messages\x01\0\x04\0\x03log\x01\
-\x02\x03\0\x16craft:plugin/log@0.1.0\x05\x04\x01B\x04\x01@\x02\x08fractionv\x07m\
-essages\x01\0\x04\0\x08progress\x01\0\x01@\0\0\x7f\x04\0\x09cancelled\x01\x01\x03\
-\0\x1acraft:plugin/control@0.1.0\x05\x05\x01B\x09\x02\x03\x02\x01\x02\x04\0\x0cp\
-lugin-error\x03\0\0\x01p}\x01j\x01\x02\x01\x01\x01@\x02\x05grants\x04paths\0\x03\
-\x04\0\x09read-file\x01\x04\x01j\0\x01\x01\x01@\x03\x05grants\x04paths\x04data\x02\
-\0\x05\x04\0\x0awrite-file\x01\x06\x03\0\x18craft:plugin/files@0.1.0\x05\x06\x01\
-B\x02\x01@\0\0w\x04\0\x03now\x01\0\x03\0\x18craft:plugin/clock@0.1.0\x05\x07\x01\
-B\x07\x02\x03\x02\x01\x01\x04\0\x04json\x03\0\0\x02\x03\x02\x01\x02\x04\0\x0cplu\
-gin-error\x03\0\x02\x01j\x01\x01\x01\x03\x01@\x02\x05entrys\x06params\x01\0\x04\x04\
-\0\x07execute\x01\x05\x04\0\x18craft:plugin/entry@0.1.0\x05\x08\x04\0!craft:plug\
-in/command-plugin@0.1.0\x04\0\x0b\x14\x01\0\x0ecommand-plugin\x03\0\0\0G\x09prod\
-ucers\x01\x0cprocessed-by\x02\x0dwit-component\x070.227.1\x10wit-bindgen-rust\x06\
-0.41.0";
+\0\x04\x01q\x07\x11permission-denied\x01s\0\x0ecommand-failed\x01\x03\0\x0elimit\
+-exceeded\x01s\0\x10invalid-manifest\x01\x05\0\x0dinvalid-input\x01\x05\0\x04tra\
+p\x01s\0\x09cancelled\0\0\x04\0\x0cplugin-error\x03\0\x06\x03\0\x18craft:plugin/\
+types@0.1.0\x05\0\x02\x03\0\0\x04json\x02\x03\0\0\x0cplugin-error\x01B\x07\x02\x03\
+\x02\x01\x01\x04\0\x04json\x03\0\0\x02\x03\x02\x01\x02\x04\0\x0cplugin-error\x03\
+\0\x02\x01j\x01\x01\x01\x03\x01@\x02\x07commands\x04args\x01\0\x04\x04\0\x03run\x01\
+\x05\x03\0\x1bcraft:plugin/commands@0.1.0\x05\x03\x01B\x04\x01m\x04\x05debug\x04\
+info\x04warn\x05error\x04\0\x05level\x03\0\0\x01@\x02\x05level\x01\x07messages\x01\
+\0\x04\0\x03log\x01\x02\x03\0\x16craft:plugin/log@0.1.0\x05\x04\x01B\x04\x01@\x02\
+\x08fractionv\x07messages\x01\0\x04\0\x08progress\x01\0\x01@\0\0\x7f\x04\0\x09ca\
+ncelled\x01\x01\x03\0\x1acraft:plugin/control@0.1.0\x05\x05\x01B\x09\x02\x03\x02\
+\x01\x02\x04\0\x0cplugin-error\x03\0\0\x01p}\x01j\x01\x02\x01\x01\x01@\x02\x05gr\
+ants\x04paths\0\x03\x04\0\x09read-file\x01\x04\x01j\0\x01\x01\x01@\x03\x05grants\
+\x04paths\x04data\x02\0\x05\x04\0\x0awrite-file\x01\x06\x03\0\x18craft:plugin/fi\
+les@0.1.0\x05\x06\x01B\x02\x01@\0\0w\x04\0\x03now\x01\0\x03\0\x18craft:plugin/cl\
+ock@0.1.0\x05\x07\x01B\x07\x02\x03\x02\x01\x01\x04\0\x04json\x03\0\0\x02\x03\x02\
+\x01\x02\x04\0\x0cplugin-error\x03\0\x02\x01j\x01\x01\x01\x03\x01@\x02\x05entrys\
+\x06params\x01\0\x04\x04\0\x07execute\x01\x05\x04\0\x18craft:plugin/entry@0.1.0\x05\
+\x08\x04\0!craft:plugin/command-plugin@0.1.0\x04\0\x0b\x14\x01\0\x0ecommand-plug\
+in\x03\0\0\0G\x09producers\x01\x0cprocessed-by\x02\x0dwit-component\x070.227.1\x10\
+wit-bindgen-rust\x060.41.0";
 #[inline(never)]
 #[doc(hidden)]
 pub fn __link_custom_section_describing_imports() {
