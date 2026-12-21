@@ -1,0 +1,1007 @@
+diff --git a/.github/workflows/Cargo.toml b/.github/workflows/Cargo.toml
+deleted file mode 100644
+index dec4759..0000000
+--- a/.github/workflows/Cargo.toml
++++ /dev/null
+@@ -1,18 +0,0 @@
+-[package]
+-name = "meltfit_inserts"
+-version = "0.1.0"
+-edition = "2021"
+-description = "SolidCraft WASM-Plugin für M3–M5 Einpresshülsen-Bohrungen mit 3D-Druck-Toleranzen"
+-
+-[lib]
+-crate-type = ["cdylib"]
+-
+-[dependencies]
+-serde = { version = "1.0", features = ["derive"] }
+-serde_json = "1.0"
+-wit-bindgen = "0.36"
+-
+-[profile.release]
+-opt-level = "s"
+-lto = true
+-strip = true
+diff --git a/.github/workflows/README.md b/.github/workflows/README.md
+deleted file mode 100644
+index 655d203..0000000
+--- a/.github/workflows/README.md
++++ /dev/null
+@@ -1,47 +0,0 @@
+-# MeltFit Einpresshülsen (M3–M5)
+-
+-> **Wichtig:** Dieses Archiv enthält den **Quellcode** des Plugins, noch **nicht** die kompilierte `plugin.wasm`-Datei. SolidCraft v0.68.0 kann erst die fertig gebaute `.zip`-Datei installieren, in deren **oberster Ebene** (ohne Unterordner!) genau `plugin.json` und `plugin.wasm` liegen.
+-
+-## Aktive Standardwerte im Paket
+-
+-- **Material:** PLA (215–230 °C Lötkolben-Richtwert)
+-- **Düse:** 0.4 mm
+-- **Manuelle Korrektur:** +0.00 mm
+-- **Bohrungsart:** Sackloch (+1.0 mm Schmelztasche)
+-- **Einführfase (45°):** 0.40 mm
+-- **Stützdom:** Aktiv (2.0 mm radiale Wandstärke)
+-
+-| Hülse | Außen-Ø Hülse | CAD-Bohrungs-Ø | Tiefe | Min. Dom-Ø |
+-| :--- | ---: | ---: | ---: | ---: |
+-| M3 × 4,0 Kurz | 4.6 mm | 4.20 mm | 5.0 mm | 7.4 mm |
+-| M3 × 5,7 Standard | 4.6 mm | 4.20 mm | 6.7 mm | 7.4 mm |
+-| M4 × 4,0 Kurz | 6.3 mm | 5.80 mm | 5.0 mm | 9.8 mm |
+-| M4 × 8,1 Standard | 6.3 mm | 5.80 mm | 9.1 mm | 10.0 mm |
+-| M5 × 5,8 Kurz | 7.1 mm | 6.60 mm | 6.8 mm | 11.4 mm |
+-| M5 × 9,5 Standard | 7.1 mm | 6.60 mm | 10.5 mm | 11.6 mm |
+-
+-## Installierbares Plugin bauen (Option A: Lokal mit Rust)
+-
+-1. Rust & `cargo-component` installieren:
+-   ```bash
+-   rustup target add wasm32-wasip2
+-   cargo install cargo-component
+-   ```
+-2. Vor dem Build `wit/plugin.wit` und die Befehlsnamen in `src/lib.rs` mit `crates/craft-plugin/wit/plugin.wit` deiner SolidCraft-v0.68.0-Version abgleichen (repo: `tangency-labs/solidcraft`).
+-3. Kompilieren und **flaches** Installations-ZIP erstellen (ohne Unterordner!):
+-   ```bash
+-   cargo component build --release
+-   cp target/wasm32-wasip2/release/meltfit_inserts.wasm plugin.wasm
+-   zip -j meltfit-inserts.zip plugin.json plugin.wasm
+-   ```
+-
+-## Option B: Ohne lokales Rust über GitHub Actions
+-
+-Lade den entpackten Ordner in ein GitHub-Repository hoch. Die enthaltene Datei `.github/workflows/build.yml` baut automatisch `meltfit-inserts.zip` mit `plugin.json` und `plugin.wasm` im Root-Verzeichnis als Download-Artifact.
+-
+-## In SolidCraft v0.68.0 installieren
+-
+-1. Öffne **SolidCraft Desktop v0.68.0**.
+-2. Gehe zu **Preferences → Plugins → Install plugin...** (bzw. **Plugins → Install plugin...**).
+-3. Wähle das **fertig gebaute** `meltfit-inserts.zip` (enthält `plugin.json` + `plugin.wasm` direkt im Root) aus und bestätige die Berechtigungen.
+-4. Starte den Befehl über das Menü **Plugins**.
+diff --git a/.github/workflows/blank.yml b/.github/workflows/blank.yml
+deleted file mode 100644
+index 283fdb5..0000000
+--- a/.github/workflows/blank.yml
++++ /dev/null
+@@ -1,29 +0,0 @@
+-# Grundlegender GitHub-Actions-Workflow
+-name: CI
+-
+-# Steuerung, wann der Workflow ausgeführt wird
+-on:
+-  push:
+-    branches: [ "main" ]
+-  pull_request:
+-    branches: [ "main" ]
+-  workflow_dispatch:
+-
+-# Ein Workflow-Lauf besteht aus einem oder mehreren Jobs
+-jobs:
+-  build:
+-    # Typ des Runners
+-    runs-on: ubuntu-latest
+-
+-    # Schritte werden innerhalb dieses Jobs der Reihe nach ausgeführt
+-    steps:
+-      - name: Repository auschecken
+-        uses: actions/checkout@v4
+-
+-      - name: Einzeiliges Skript ausführen
+-        run: echo "Hallo Welt!"
+-
+-      - name: Mehrzeiliges Skript ausführen
+-        run: |
+-          echo "Weitere Aktionen hinzufügen"
+-          echo "Testen und Bereitstellen des Projekts"
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index 94ced6b..0401053 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -17,6 +17,9 @@ jobs:
+         with:
+           targets: wasm32-unknown-unknown
+ 
++      - name: Tests
++        run: cargo test
++
+       - name: cargo-component installieren
+         run: cargo install cargo-component --locked
+ 
+@@ -24,7 +27,7 @@ jobs:
+         run: |
+           cargo component build --release --target wasm32-unknown-unknown
+           cp target/wasm32-unknown-unknown/release/meltfit_inserts.wasm plugin.wasm
+-          zip -j meltfit-inserts.zip plugin.json plugin.wasm
++          zip -j meltfit-inserts.zip plugin.json plugin.wasm *.svg
+ 
+       - name: Installations-ZIP veröffentlichen
+         uses: actions/upload-artifact@v4
+diff --git a/.github/workflows/plugin.json b/.github/workflows/plugin.json
+deleted file mode 100644
+index 0f10675..0000000
+--- a/.github/workflows/plugin.json
++++ /dev/null
+@@ -1,136 +0,0 @@
+-{
+-  "id": "meltfit-inserts",
+-  "name": "MeltFit Einpresshülsen (M3–M5)",
+-  "version": "0.1.0",
+-  "description": "Erstellt maßhaltige Bohrungen für M3-, M4- und M5-Einpresshülsen mit 3D-Druck-Toleranz, Einführfase, Schmelztasche und optionalem Stützdom.",
+-  "capabilities": [
+-    "commands@0.2"
+-  ],
+-  "runtime": {
+-    "module": "plugin.wasm",
+-    "entries": [
+-      {
+-        "name": "create-insert-hole",
+-        "effect": "edit",
+-        "input_schema": {
+-          "type": "object",
+-          "required": [
+-            "insert_id",
+-            "material",
+-            "hole_mode"
+-          ],
+-          "properties": {
+-            "insert_id": {
+-              "type": "string",
+-              "title": "Einpresshülse",
+-              "enum": [
+-                "m3-short",
+-                "m3-standard",
+-                "m4-short",
+-                "m4-standard",
+-                "m5-short",
+-                "m5-standard"
+-              ],
+-              "default": "m3-standard"
+-            },
+-            "material": {
+-              "type": "string",
+-              "title": "Filament-Material",
+-              "enum": [
+-                "pla",
+-                "petg",
+-                "abs_asa",
+-                "pa_nylon"
+-              ],
+-              "default": "pla"
+-            },
+-            "nozzle_mm": {
+-              "type": "number",
+-              "title": "Düsendurchmesser",
+-              "default": 0.4,
+-              "minimum": 0.2,
+-              "maximum": 0.8,
+-              "unit": "mm"
+-            },
+-            "manual_offset_mm": {
+-              "type": "number",
+-              "title": "Fein-Toleranz",
+-              "default": 0,
+-              "minimum": -0.2,
+-              "maximum": 0.3,
+-              "unit": "mm"
+-            },
+-            "hole_mode": {
+-              "type": "string",
+-              "title": "Bohrungsart",
+-              "enum": [
+-                "blind",
+-                "through"
+-              ],
+-              "default": "blind"
+-            },
+-            "melt_pocket_mm": {
+-              "type": "number",
+-              "title": "Schmelztasche (Sackloch)",
+-              "default": 1,
+-              "minimum": 0,
+-              "maximum": 3,
+-              "unit": "mm"
+-            },
+-            "chamfer_mm": {
+-              "type": "number",
+-              "title": "Einführfase (45°)",
+-              "default": 0.4,
+-              "minimum": 0,
+-              "maximum": 1,
+-              "unit": "mm"
+-            },
+-            "include_boss": {
+-              "type": "boolean",
+-              "title": "Stützdom erzeugen",
+-              "default": true
+-            },
+-            "boss_wall_mm": {
+-              "type": "number",
+-              "title": "Stützdom-Wandstärke",
+-              "default": 2,
+-              "minimum": 1.2,
+-              "maximum": 4,
+-              "unit": "mm"
+-            },
+-            "center_x": {
+-              "type": "number",
+-              "title": "Position X",
+-              "default": 0,
+-              "unit": "mm"
+-            },
+-            "center_y": {
+-              "type": "number",
+-              "title": "Position Y",
+-              "default": 0,
+-              "unit": "mm"
+-            }
+-          }
+-        },
+-        "slots": [
+-          {
+-            "kind": "menu",
+-            "name": "Plugins"
+-          }
+-        ]
+-      }
+-    ],
+-    "commands": [
+-      "sketch.create",
+-      "sketch.circle.center",
+-      "sketch.finish",
+-      "solid.extrude",
+-      "solid.chamfer"
+-    ],
+-    "limits": {
+-      "fuel": 200000000,
+-      "memory_mib": 64,
+-      "deadline_ms": 30000
+-    }
+-  }
+-}
+diff --git a/.github/workflows/presets.json b/.github/workflows/presets.json
+deleted file mode 100644
+index 194dac2..0000000
+--- a/.github/workflows/presets.json
++++ /dev/null
+@@ -1,105 +0,0 @@
+-{
+-  "material": "pla",
+-  "nozzle_diameter_mm": 0.4,
+-  "manual_offset_mm": 0,
+-  "melt_pocket_mm": 1,
+-  "hole_mode": "blind",
+-  "presets": [
+-    {
+-      "id": "m3-short",
+-      "label": "M3 × 4,0 Kurz",
+-      "standard_ref": "Ruthex RX-M3S / CNC Kitchen M3 Short",
+-      "insert_outer_diameter_mm": 4.6,
+-      "insert_length_mm": 4,
+-      "nominal_hole_diameter_mm": 4,
+-      "cad_hole_diameter_mm": 4.2,
+-      "applied_tolerance_mm": 0.2,
+-      "hole_depth_mm": 5,
+-      "chamfer_45_mm": 0.4,
+-      "chamfer_top_diameter_mm": 5,
+-      "recommended_min_boss_diameter_mm": 7.4,
+-      "boss_outer_diameter_mm": 8.2,
+-      "fit_assessment": "optimal"
+-    },
+-    {
+-      "id": "m3-standard",
+-      "label": "M3 × 5,7 Standard",
+-      "standard_ref": "Ruthex RX-M3 / CNC Kitchen M3 Standard",
+-      "insert_outer_diameter_mm": 4.6,
+-      "insert_length_mm": 5.7,
+-      "nominal_hole_diameter_mm": 4,
+-      "cad_hole_diameter_mm": 4.2,
+-      "applied_tolerance_mm": 0.2,
+-      "hole_depth_mm": 6.7,
+-      "chamfer_45_mm": 0.4,
+-      "chamfer_top_diameter_mm": 5,
+-      "recommended_min_boss_diameter_mm": 7.4,
+-      "boss_outer_diameter_mm": 8.2,
+-      "fit_assessment": "optimal"
+-    },
+-    {
+-      "id": "m4-short",
+-      "label": "M4 × 4,0 Kurz",
+-      "standard_ref": "Ruthex RX-M4S / CNC Kitchen M4 Short",
+-      "insert_outer_diameter_mm": 6.3,
+-      "insert_length_mm": 4,
+-      "nominal_hole_diameter_mm": 5.6,
+-      "cad_hole_diameter_mm": 5.8,
+-      "applied_tolerance_mm": 0.2,
+-      "hole_depth_mm": 5,
+-      "chamfer_45_mm": 0.4,
+-      "chamfer_top_diameter_mm": 6.6,
+-      "recommended_min_boss_diameter_mm": 9.8,
+-      "boss_outer_diameter_mm": 9.8,
+-      "fit_assessment": "optimal"
+-    },
+-    {
+-      "id": "m4-standard",
+-      "label": "M4 × 8,1 Standard",
+-      "standard_ref": "Ruthex RX-M4 / CNC Kitchen M4 Standard",
+-      "insert_outer_diameter_mm": 6.3,
+-      "insert_length_mm": 8.1,
+-      "nominal_hole_diameter_mm": 5.6,
+-      "cad_hole_diameter_mm": 5.8,
+-      "applied_tolerance_mm": 0.2,
+-      "hole_depth_mm": 9.1,
+-      "chamfer_45_mm": 0.4,
+-      "chamfer_top_diameter_mm": 6.6,
+-      "recommended_min_boss_diameter_mm": 10,
+-      "boss_outer_diameter_mm": 9.8,
+-      "fit_assessment": "optimal"
+-    },
+-    {
+-      "id": "m5-short",
+-      "label": "M5 × 5,8 Kurz",
+-      "standard_ref": "Ruthex RX-M5S / CNC Kitchen M5 Short",
+-      "insert_outer_diameter_mm": 7.1,
+-      "insert_length_mm": 5.8,
+-      "nominal_hole_diameter_mm": 6.4,
+-      "cad_hole_diameter_mm": 6.6,
+-      "applied_tolerance_mm": 0.2,
+-      "hole_depth_mm": 6.8,
+-      "chamfer_45_mm": 0.4,
+-      "chamfer_top_diameter_mm": 7.4,
+-      "recommended_min_boss_diameter_mm": 11.4,
+-      "boss_outer_diameter_mm": 10.6,
+-      "fit_assessment": "optimal"
+-    },
+-    {
+-      "id": "m5-standard",
+-      "label": "M5 × 9,5 Standard",
+-      "standard_ref": "Ruthex RX-M5 / CNC Kitchen M5 Standard",
+-      "insert_outer_diameter_mm": 7.1,
+-      "insert_length_mm": 9.5,
+-      "nominal_hole_diameter_mm": 6.4,
+-      "cad_hole_diameter_mm": 6.6,
+-      "applied_tolerance_mm": 0.2,
+-      "hole_depth_mm": 10.5,
+-      "chamfer_45_mm": 0.4,
+-      "chamfer_top_diameter_mm": 7.4,
+-      "recommended_min_boss_diameter_mm": 11.6,
+-      "boss_outer_diameter_mm": 10.6,
+-      "fit_assessment": "optimal"
+-    }
+-  ]
+-}
+diff --git a/Cargo.lock b/Cargo.lock
+index 69bf2cd..b9fa93f 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -133,7 +133,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+ 
+ [[package]]
+ name = "meltfit_inserts"
+-version = "0.1.0"
++version = "0.2.2"
+ dependencies = [
+  "serde_json",
+  "wit-bindgen",
+diff --git a/Cargo.toml b/Cargo.toml
+index 09e33ce..7c3af07 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "meltfit_inserts"
+-version = "0.1.0"
++version = "0.2.2"
+ edition = "2021"
+ description = "SolidCraft WASM-Plugin für M3–M5 Einpresshülsen-Bohrungen mit 3D-Druck-Toleranzen"
+ 
+diff --git a/README.md b/README.md
+index 021e931..715c5df 100644
+--- a/README.md
++++ b/README.md
+@@ -2,22 +2,34 @@
+ 
+ Erstelle zuerst auf der gewünschten Körperfläche eine Skizze mit einem Punkt. Im Plugin-Dialog wählst du den **Körper** und danach im Feld **Skizzenpunkt auswählen** den vorhandenen Punkt aus. Die Bohrung wird an diesen Punkt gebunden und mit SolidCrafts Hole-Befehl erstellt.
+ 
+-## Aktive Standardwerte im Paket
+-
+-- **Material:** PLA (215–230 °C Lötkolben-Richtwert)
+-- **Düse:** 0.4 mm
+-- **Manuelle Korrektur:** +0.00 mm
+-- **Bohrungsart:** Sackloch (+1.0 mm Schmelztasche)
+-- **Einführfase (45°):** 0.40 mm
+-
+-| Hülse | Außen-Ø Hülse | CAD-Bohrungs-Ø | Tiefe | Min. Dom-Ø |
+-| :--- | ---: | ---: | ---: | ---: |
+-| M3 × 4,0 Kurz | 4.6 mm | 4.20 mm | 5.0 mm | 7.4 mm |
+-| M3 × 5,7 Standard | 4.6 mm | 4.20 mm | 6.7 mm | 7.4 mm |
+-| M4 × 4,0 Kurz | 6.3 mm | 5.80 mm | 5.0 mm | 9.8 mm |
+-| M4 × 8,1 Standard | 6.3 mm | 5.80 mm | 9.1 mm | 10.0 mm |
+-| M5 × 5,8 Kurz | 7.1 mm | 6.60 mm | 6.8 mm | 11.4 mm |
+-| M5 × 9,5 Standard | 7.1 mm | 6.60 mm | 10.5 mm | 11.6 mm |
++## Standardwerte
++
++- **Material / Düse:** PLA, 0,4 mm
++- **Stützdom:** aus
++- **Bohrungsart:** Sackloch (Hülsenlänge + 1,0 mm Schmelztasche)
++- **Einführfase (45°):** 0,40 mm
++- **Fein-Toleranz:** 0,00 mm
++
++| Hülse | CAD-Bohrungs-Ø | Sacklochtiefe |
++| :--- | ---: | ---: |
++| M3 × 4,0 Kurz | 4,20 mm | 5,0 mm |
++| M3 × 5,7 Standard | 4,20 mm | 6,7 mm |
++| M4 × 4,0 Kurz | 5,80 mm | 5,0 mm |
++| M4 × 8,1 Standard | 5,80 mm | 9,1 mm |
++| M5 × 5,8 Kurz | 6,60 mm | 6,8 mm |
++| M5 × 9,5 Standard | 6,60 mm | 10,5 mm |
++
++## Material- und Düsenkorrektur
++
++Zuschlag auf den Bohrungs-Ø: PLA 0, PETG +0,05, ABS/ASA +0,10, Nylon +0,15 mm, dazu (Düse − 0,4 mm) × 0,25. Das sind Startwerte; bitte mit einem Testdruck prüfen.
++
++## Durchgangsbohrung
++
++Bei `through` wird die Hülsenbohrung so tief wie das Sackloch gebohrt, darunter eine engere Bohrung für die Schraube durch das ganze Teil: M3 3,5 mm, M4 4,5 mm, M5 5,5 mm. Mit `through_diameter_mm` lässt sich der Wert ändern (0 = automatisch).
++
++## Stützdom
++
++Der Dom steht auf der Fläche am Skizzenpunkt, die Bohrung beginnt an seiner Oberseite. Höhe: Bohrtiefe + Bodenstärke (auch bei Durchgang). Durchmesser: Bohrung + 2 × Wandstärke, mindestens 7,4 / 7,4 / 9,8 / 10,0 / 11,4 / 11,6 mm (Reihenfolge M3 kurz bis M5 Standard). Dom und Bohrung mit Dom folgen dem Skizzenpunkt nicht, wenn er später verschoben wird.
+ 
+ ## Installierbares Plugin bauen (Option A: Lokal mit Rust)
+ 
+@@ -31,7 +43,7 @@ Erstelle zuerst auf der gewünschten Körperfläche eine Skizze mit einem Punkt.
+    ```bash
+    cargo component build --release --target wasm32-unknown-unknown
+    cp target/wasm32-unknown-unknown/release/meltfit_inserts.wasm plugin.wasm
+-   zip -j meltfit-inserts.zip plugin.json plugin.wasm
++   zip -j meltfit-inserts.zip plugin.json plugin.wasm *.svg
+    ```
+ 
+ ## In SolidCraft installieren
+diff --git a/icon.svg b/icon.svg
+new file mode 100644
+index 0000000..699777d
+--- /dev/null
++++ b/icon.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="currentColor" d="M 13 8 L 51 8 L 51 22 L 13 22 Z"/><path fill="currentColor" d="M 17 22 L 47 22 L 47 25 L 17 25 Z"/><path fill="currentColor" d="M 13 25 L 51 25 L 51 39 L 13 39 Z"/><path fill="currentColor" d="M 17 39 L 47 39 L 47 42 L 17 42 Z"/><path fill="currentColor" d="M 13 42 L 51 42 L 51 57 L 13 57 Z"/></svg>
+diff --git a/m3-short.svg b/m3-short.svg
+new file mode 100644
+index 0000000..16c1d01
+--- /dev/null
++++ b/m3-short.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="currentColor" d="M 18 20 L 46 20 L 46 26 L 18 26 Z"/><path fill="currentColor" d="M 22 26 L 42 26 L 42 29 L 22 29 Z"/><path fill="currentColor" d="M 18 29 L 46 29 L 46 35 L 18 35 Z"/><path fill="currentColor" d="M 22 35 L 42 35 L 42 38 L 22 38 Z"/><path fill="currentColor" d="M 18 38 L 46 38 L 46 44 L 18 44 Z"/></svg>
+diff --git a/m3-standard.svg b/m3-standard.svg
+new file mode 100644
+index 0000000..ac0fba8
+--- /dev/null
++++ b/m3-standard.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="currentColor" d="M 18 15 L 46 15 L 46 24 L 18 24 Z"/><path fill="currentColor" d="M 22 24 L 42 24 L 42 27 L 22 27 Z"/><path fill="currentColor" d="M 18 27 L 46 27 L 46 36 L 18 36 Z"/><path fill="currentColor" d="M 22 36 L 42 36 L 42 39 L 22 39 Z"/><path fill="currentColor" d="M 18 39 L 46 39 L 46 49 L 18 49 Z"/></svg>
+diff --git a/m4-short.svg b/m4-short.svg
+new file mode 100644
+index 0000000..d1b97dc
+--- /dev/null
++++ b/m4-short.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="currentColor" d="M 13 20 L 51 20 L 51 26 L 13 26 Z"/><path fill="currentColor" d="M 17 26 L 47 26 L 47 29 L 17 29 Z"/><path fill="currentColor" d="M 13 29 L 51 29 L 51 35 L 13 35 Z"/><path fill="currentColor" d="M 17 35 L 47 35 L 47 38 L 17 38 Z"/><path fill="currentColor" d="M 13 38 L 51 38 L 51 44 L 13 44 Z"/></svg>
+diff --git a/m4-standard.svg b/m4-standard.svg
+new file mode 100644
+index 0000000..699777d
+--- /dev/null
++++ b/m4-standard.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="currentColor" d="M 13 8 L 51 8 L 51 22 L 13 22 Z"/><path fill="currentColor" d="M 17 22 L 47 22 L 47 25 L 17 25 Z"/><path fill="currentColor" d="M 13 25 L 51 25 L 51 39 L 13 39 Z"/><path fill="currentColor" d="M 17 39 L 47 39 L 47 42 L 17 42 Z"/><path fill="currentColor" d="M 13 42 L 51 42 L 51 57 L 13 57 Z"/></svg>
+diff --git a/m5-short.svg b/m5-short.svg
+new file mode 100644
+index 0000000..f75fa3b
+--- /dev/null
++++ b/m5-short.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="currentColor" d="M 11 15 L 54 15 L 54 24 L 11 24 Z"/><path fill="currentColor" d="M 15 24 L 50 24 L 50 27 L 15 27 Z"/><path fill="currentColor" d="M 11 27 L 54 27 L 54 36 L 11 36 Z"/><path fill="currentColor" d="M 15 36 L 50 36 L 50 39 L 15 39 Z"/><path fill="currentColor" d="M 11 39 L 54 39 L 54 50 L 11 50 Z"/></svg>
+diff --git a/m5-standard.svg b/m5-standard.svg
+new file mode 100644
+index 0000000..6d52817
+--- /dev/null
++++ b/m5-standard.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="currentColor" d="M 11 4 L 54 4 L 54 21 L 11 21 Z"/><path fill="currentColor" d="M 15 21 L 50 21 L 50 24 L 15 24 Z"/><path fill="currentColor" d="M 11 24 L 54 24 L 54 41 L 11 41 Z"/><path fill="currentColor" d="M 15 41 L 50 41 L 50 44 L 15 44 Z"/><path fill="currentColor" d="M 11 44 L 54 44 L 54 61 L 11 61 Z"/></svg>
+diff --git a/plugin.json b/plugin.json
+index 8503124..15028ff 100644
+--- a/plugin.json
++++ b/plugin.json
+@@ -1,8 +1,8 @@
+ {
+   "id": "meltfit-inserts",
+   "name": "MeltFit Einpresshülsen (M3–M5)",
+-  "version": "0.1.3",
+-  "description": "Erstellt eine M3-, M4- oder M5-Einpresshülsen-Bohrung an einem ausgewählten Skizzenpunkt.",
++  "version": "0.2.2",
++  "description": "Erstellt M3-, M4- oder M5-Einpresshülsen-Bohrungen mit Material- und Düsenkorrektur und optionalem Stützdom.",
+   "capabilities": [
+     "commands@0.1"
+   ],
+@@ -29,7 +29,9 @@
+               "maxItems": 1,
+               "x-solidcraft-selection": {
+                 "version": 1,
+-                "accept": ["body"]
++                "accept": [
++                  "body"
++                ]
+               }
+             },
+             "point": {
+@@ -40,21 +42,47 @@
+               "maxItems": 1,
+               "x-solidcraft-selection": {
+                 "version": 1,
+-                "accept": ["sketch_point"]
++                "accept": [
++                  "sketch_point"
++                ]
+               }
+             },
+             "insert_id": {
+               "type": "string",
+               "title": "Einpresshülse",
+-              "enum": [
+-                "m3-short",
+-                "m3-standard",
+-                "m4-short",
+-                "m4-standard",
+-                "m5-short",
+-                "m5-standard"
+-              ],
+-              "default": "m3-standard"
++              "default": "m3-standard",
++              "oneOf": [
++                {
++                  "const": "m3-short",
++                  "title": "M3 × 4,0 Kurz (Tiefe 5,0 mm)",
++                  "x-solidcraft-icon": "m3-short.svg"
++                },
++                {
++                  "const": "m3-standard",
++                  "title": "M3 × 5,7 Standard (Tiefe 6,7 mm)",
++                  "x-solidcraft-icon": "m3-standard.svg"
++                },
++                {
++                  "const": "m4-short",
++                  "title": "M4 × 4,0 Kurz (Tiefe 5,0 mm)",
++                  "x-solidcraft-icon": "m4-short.svg"
++                },
++                {
++                  "const": "m4-standard",
++                  "title": "M4 × 8,1 Standard (Tiefe 9,1 mm)",
++                  "x-solidcraft-icon": "m4-standard.svg"
++                },
++                {
++                  "const": "m5-short",
++                  "title": "M5 × 5,8 Kurz (Tiefe 6,8 mm)",
++                  "x-solidcraft-icon": "m5-short.svg"
++                },
++                {
++                  "const": "m5-standard",
++                  "title": "M5 × 9,5 Standard (Tiefe 10,5 mm)",
++                  "x-solidcraft-icon": "m5-standard.svg"
++                }
++              ]
+             },
+             "manual_offset_mm": {
+               "type": "number",
+@@ -75,7 +103,7 @@
+             },
+             "melt_pocket_mm": {
+               "type": "number",
+-              "title": "Schmelztasche (Sackloch)",
++              "title": "Schmelztasche",
+               "default": 1,
+               "minimum": 0,
+               "maximum": 3,
+@@ -88,8 +116,57 @@
+               "minimum": 0,
+               "maximum": 1,
+               "unit": "mm"
++            },
++            "material": {
++              "type": "string",
++              "title": "Filament-Material",
++              "enum": [
++                "pla",
++                "petg",
++                "abs_asa",
++                "pa_nylon"
++              ],
++              "default": "pla"
++            },
++            "nozzle_mm": {
++              "type": "number",
++              "title": "Düsendurchmesser",
++              "default": 0.4,
++              "minimum": 0.2,
++              "maximum": 0.8,
++              "unit": "mm"
++            },
++            "include_boss": {
++              "type": "boolean",
++              "title": "Stützdom erzeugen",
++              "default": false
++            },
++            "boss_wall_mm": {
++              "type": "number",
++              "title": "Stützdom-Wandstärke",
++              "default": 2,
++              "minimum": 1.2,
++              "maximum": 4,
++              "unit": "mm"
++            },
++            "boss_floor_mm": {
++              "type": "number",
++              "title": "Stützdom-Bodenstärke",
++              "default": 1,
++              "minimum": 0.6,
++              "maximum": 5,
++              "unit": "mm"
++            },
++            "through_diameter_mm": {
++              "type": "number",
++              "title": "Durchgangs-Ø (0 = automatisch)",
++              "default": 0,
++              "minimum": 0,
++              "maximum": 6.5,
++              "unit": "mm"
+             }
+-          }
++          },
++          "x-solidcraft-icon": "icon.svg"
+         },
+         "slots": [
+           {
+@@ -100,6 +177,9 @@
+       }
+     ],
+     "commands": [
++      "sketch.inspect",
++      "model.faces",
++      "solid.cylinder",
+       "solid.hole"
+     ],
+     "limits": {
+@@ -108,4 +188,4 @@
+       "deadline_ms": 30000
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/presets.json b/presets.json
+index 194dac2..6c5f96b 100644
+--- a/presets.json
++++ b/presets.json
+@@ -66,7 +66,7 @@
+       "chamfer_45_mm": 0.4,
+       "chamfer_top_diameter_mm": 6.6,
+       "recommended_min_boss_diameter_mm": 10,
+-      "boss_outer_diameter_mm": 9.8,
++      "boss_outer_diameter_mm": 10,
+       "fit_assessment": "optimal"
+     },
+     {
+@@ -82,7 +82,7 @@
+       "chamfer_45_mm": 0.4,
+       "chamfer_top_diameter_mm": 7.4,
+       "recommended_min_boss_diameter_mm": 11.4,
+-      "boss_outer_diameter_mm": 10.6,
++      "boss_outer_diameter_mm": 11.4,
+       "fit_assessment": "optimal"
+     },
+     {
+@@ -98,7 +98,7 @@
+       "chamfer_45_mm": 0.4,
+       "chamfer_top_diameter_mm": 7.4,
+       "recommended_min_boss_diameter_mm": 11.6,
+-      "boss_outer_diameter_mm": 10.6,
++      "boss_outer_diameter_mm": 11.6,
+       "fit_assessment": "optimal"
+     }
+   ]
+diff --git a/src/lib.rs b/src/lib.rs
+index aa8337a..3cb0fc8 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -18,12 +18,172 @@ impl Guest for Plugin {
+ 
+         let params: Value =
+             serde_json::from_str(&params).map_err(|error| invalid("params", error))?;
+-        let args = hole_command_args(&params)?;
++        let mut args = hole_command_args(&params)?;
++        if params["include_boss"].as_bool().unwrap_or(false) {
++            add_boss(&params, &mut args)?;
++        }
+         let result = commands::run("solid.hole", &args.to_string())?;
++        if let Some(through) = through_args(&params, &args)? {
++            commands::run("solid.hole", &through.to_string())?;
++        }
+         Ok(result)
+     }
+ }
+ 
++fn run_json(command: &str, args: Value) -> Result<Value, PluginError> {
++    let result = commands::run(command, &args.to_string())?;
++    serde_json::from_str(&result).map_err(|error| invalid(command, error))
++}
++
++/// Setzt den Dom auf die Fläche am Skizzenpunkt und verlegt die Bohrung auf seine Oberseite.
++fn add_boss(params: &Value, args: &mut Value) -> Result<(), PluginError> {
++    let sketch = run_json("sketch.inspect", json!({ "sketch": args["sketch"] }))?;
++    let faces = run_json("model.faces", json!({ "body": args["body"] }))?;
++    let (base, normal) = boss_base(&sketch, &args["points"][0], &faces)?;
++
++    let (length, _, min_boss) = insert(params)?;
++    let wall = params["boss_wall_mm"].as_f64().unwrap_or(2.0);
++    let floor = params["boss_floor_mm"].as_f64().unwrap_or(1.0);
++    let diameter = args["diameter"].as_f64().unwrap_or_default();
++    let height = args["depth"].as_f64().unwrap_or(length) + floor;
++
++    run_json(
++        "solid.cylinder",
++        json!({
++            "base": base,
++            "axis": normal,
++            "diameter": (diameter + 2.0 * wall).max(min_boss),
++            "height": height,
++            "operation": "join",
++            "targets": args["targets"],
++            "name": "MeltFit Stützdom"
++        }),
++    )?;
++
++    let top: Vec<f64> = (0..3).map(|i| base[i] + normal[i] * height).collect();
++    if let Some(map) = args.as_object_mut() {
++        for key in ["sketch", "points", "single"] {
++            map.remove(key);
++        }
++    }
++    args["position"] = json!(top);
++    args["direction"] = json!([-normal[0], -normal[1], -normal[2]]);
++    Ok(())
++}
++
++/// Zweite, engere Bohrung für die Schraube: gleiche Position, durch das ganze Teil.
++fn through_args(params: &Value, insert_args: &Value) -> Result<Option<Value>, PluginError> {
++    if params["hole_mode"].as_str() != Some("through") {
++        return Ok(None);
++    }
++    let auto = match params["insert_id"].as_str().unwrap_or("m3-standard") {
++        "m4-short" | "m4-standard" => 4.5,
++        "m5-short" | "m5-standard" => 5.5,
++        _ => 3.5,
++    };
++    let diameter = params["through_diameter_mm"]
++        .as_f64()
++        .filter(|value| *value > 0.0)
++        .unwrap_or(auto);
++    if diameter >= insert_args["diameter"].as_f64().unwrap_or_default() {
++        return Err(invalid(
++            "through_diameter_mm",
++            "Die Durchgangsbohrung muss kleiner als die Hülsenbohrung sein",
++        ));
++    }
++    let mut args = insert_args.clone();
++    if let Some(map) = args.as_object_mut() {
++        for key in ["depth", "cs_diameter", "cs_angle"] {
++            map.remove(key);
++        }
++    }
++    args["diameter"] = json!(diameter);
++    args["type"] = json!("simple");
++    args["name"] = json!("MeltFit Durchgang");
++    Ok(Some(args))
++}
++
++fn vector(value: &Value) -> Option<[f64; 3]> {
++    Some([value[0].as_f64()?, value[1].as_f64()?, value[2].as_f64()?])
++}
++
++fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
++    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
++}
++
++fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
++    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
++}
++
++/// Weltkoordinate des Punkts und Aussennormale der ebenen Fläche, auf der er liegt.
++fn boss_base(
++    sketch: &Value,
++    point_id: &Value,
++    faces: &Value,
++) -> Result<([f64; 3], [f64; 3]), PluginError> {
++    let error = || {
++        invalid(
++            "point",
++            "Für den Stützdom muss der Skizzenpunkt auf einer ebenen Fläche des Körpers liegen",
++        )
++    };
++    let point = sketch["points"]
++        .as_array()
++        .and_then(|points| points.iter().find(|p| &p["id"] == point_id))
++        .and_then(|p| vector(&p["world"]))
++        .ok_or_else(error)?;
++    let x = vector(&sketch["world_plane"]["x_dir"]).ok_or_else(error)?;
++    let y = vector(&sketch["world_plane"]["y_dir"]).ok_or_else(error)?;
++    let plane = [
++        x[1] * y[2] - x[2] * y[1],
++        x[2] * y[0] - x[0] * y[2],
++        x[0] * y[1] - x[1] * y[0],
++    ];
++
++    faces["faces"]
++        .as_array()
++        .ok_or_else(error)?
++        .iter()
++        .filter_map(|face| {
++            let normal = vector(&face["plane_normal"])?;
++            let on_face = vector(&face["point"])?;
++            let centroid = vector(&face["centroid"])?;
++            let parallel = dot(normal, plane).abs() > 0.999;
++            let coplanar = dot(sub(point, on_face), normal).abs() < 0.01;
++            let offset = sub(point, centroid);
++            (parallel && coplanar).then_some((dot(offset, offset), normal))
++        })
++        .min_by(|a, b| a.0.total_cmp(&b.0))
++        .map(|(_, normal)| (point, normal))
++        .ok_or_else(error)
++}
++
++/// (Hülsenlänge, Bohrungs-Ø für PLA mit 0,4-mm-Düse, empfohlener Mindest-Dom-Ø)
++fn insert(params: &Value) -> Result<(f64, f64, f64), PluginError> {
++    Ok(match params["insert_id"].as_str().unwrap_or("m3-standard") {
++        "m3-short" => (4.0, 4.2, 7.4),
++        "m3-standard" => (5.7, 4.2, 7.4),
++        "m4-short" => (4.0, 5.8, 9.8),
++        "m4-standard" => (8.1, 5.8, 10.0),
++        "m5-short" => (5.8, 6.6, 11.4),
++        "m5-standard" => (9.5, 6.6, 11.6),
++        _ => return Err(invalid("insert_id", "Unbekannte Einpresshülse")),
++    })
++}
++
++/// Zuschläge auf den Durchmesser. Startwerte, mit einem Testdruck zu prüfen.
++fn compensation(params: &Value) -> Result<f64, PluginError> {
++    let material = match params["material"].as_str().unwrap_or("pla") {
++        "pla" => 0.0,
++        "petg" => 0.05,
++        "abs_asa" => 0.10,
++        "pa_nylon" => 0.15,
++        _ => return Err(invalid("material", "Unbekanntes Material")),
++    };
++    let nozzle = params["nozzle_mm"].as_f64().unwrap_or(0.4);
++    Ok(material + (nozzle - 0.4) * 0.25)
++}
++
+ fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
+     let body = params["body"]
+         .as_array()
+@@ -49,15 +209,7 @@ fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
+     let melt_pocket = params["melt_pocket_mm"].as_f64().unwrap_or(1.0);
+     let chamfer = params["chamfer_mm"].as_f64().unwrap_or(0.4);
+ 
+-    let (nominal_diameter, insert_length) = match insert_id {
+-        "m3-short" => (4.2, 4.0),
+-        "m3-standard" => (4.2, 5.7),
+-        "m4-short" => (5.8, 4.0),
+-        "m4-standard" => (5.8, 8.1),
+-        "m5-short" => (6.6, 5.8),
+-        "m5-standard" => (6.6, 9.5),
+-        _ => return Err(invalid("insert_id", "Unbekannte Einpresshülse")),
+-    };
++    let (insert_length, nominal_diameter, _) = insert(params)?;
+     if !matches!(hole_mode, "blind" | "through") {
+         return Err(invalid(
+             "hole_mode",
+@@ -65,7 +217,9 @@ fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
+         ));
+     }
+ 
+-    let diameter = nominal_diameter + manual_offset;
++    let diameter = nominal_diameter + compensation(params)? + manual_offset;
++    // Gegen Gleitkomma-Reste wie 4.249999999999999
++    let diameter = (diameter * 1000.0).round() / 1000.0;
+     let mut args = json!({
+         "body": body,
+         "targets": [body],
+@@ -76,9 +230,8 @@ fn hole_command_args(params: &Value) -> Result<Value, PluginError> {
+         "type": if chamfer > 0.0 { "countersink" } else { "simple" },
+         "name": format!("MeltFit {insert_id}")
+     });
+-    if hole_mode == "blind" {
+-        args["depth"] = json!(insert_length + melt_pocket);
+-    }
++    // Die Hülsenbohrung ist immer begrenzt; den Durchgang bohrt through_args.
++    args["depth"] = json!(insert_length + melt_pocket);
+     if chamfer > 0.0 {
+         args["cs_diameter"] = json!(diameter + 2.0 * chamfer);
+         args["cs_angle"] = json!(90);
+@@ -97,7 +250,7 @@ export!(Plugin);
+ 
+ #[cfg(test)]
+ mod tests {
+-    use super::hole_command_args;
++    use super::{boss_base, compensation, hole_command_args, through_args};
+     use serde_json::json;
+ 
+     #[test]
+@@ -125,24 +278,48 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn builds_a_through_hole_without_depth_or_countersink() {
+-        let args = hole_command_args(&json!({
++    fn builds_a_narrow_through_hole_below_the_insert() {
++        let params = json!({
+             "body": [{"type":"body","name":"Plate"}],
+             "point": [{"type":"external_sketch_point","sketch":8,"id":"p1"}],
+             "insert_id":"m4-short",
+             "hole_mode":"through",
+             "chamfer_mm":0
+-        }))
+-        .unwrap();
++        });
++        let args = hole_command_args(&params).unwrap();
++        let through = through_args(&params, &args).unwrap().unwrap();
++        assert_eq!(through["diameter"], 4.5);
++        assert!(through.get("depth").is_none());
+ 
+         assert_eq!(args["diameter"], 5.8);
+         assert_eq!(args["sketch"], 8);
+         assert_eq!(args["points"], json!(["p1"]));
+-        assert!(args.get("depth").is_none());
++        assert_eq!(args["depth"], 5.0);
+         assert_eq!(args["type"], "simple");
+         assert!(args.get("cs_diameter").is_none());
+     }
+ 
++    #[test]
++    fn compensates_material_and_nozzle() {
++        let value = compensation(&json!({"material":"petg","nozzle_mm":0.6})).unwrap();
++        assert!((value - 0.10).abs() < 1e-9);
++    }
++
++    #[test]
++    fn puts_the_boss_on_the_outward_side() {
++        let sketch = json!({
++            "points": [{"id":"p1","world":[8.0,8.0,0.0]}],
++            "world_plane": {"x_dir":[1,0,0],"y_dir":[0,1,0]}
++        });
++        let faces = json!({"faces": [
++            {"plane_normal":[0,0,1],"point":[1,1,15],"centroid":[20,20,15]},
++            {"plane_normal":[0,0,-1],"point":[1,1,0],"centroid":[20,20,0]}
++        ]});
++        let (base, normal) = boss_base(&sketch, &json!("p1"), &faces).unwrap();
++        assert_eq!(base, [8.0, 8.0, 0.0]);
++        assert_eq!(normal, [0.0, 0.0, -1.0]);
++    }
++
+     #[test]
+     fn requires_separate_body_and_point_picks() {
+         let error = hole_command_args(&json!({
