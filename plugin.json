@@ -1,8 +1,8 @@
 {
   "id": "meltfit-inserts",
   "name": "MeltFit Einpresshülsen (M3–M5)",
-  "version": "0.1.3",
-  "description": "Erstellt eine M3-, M4- oder M5-Einpresshülsen-Bohrung an einem ausgewählten Skizzenpunkt.",
+  "version": "0.2.2",
+  "description": "Erstellt M3-, M4- oder M5-Einpresshülsen-Bohrungen mit Material- und Düsenkorrektur und optionalem Stützdom.",
   "capabilities": [
     "commands@0.1"
   ],
@@ -29,7 +29,9 @@
               "maxItems": 1,
               "x-solidcraft-selection": {
                 "version": 1,
-                "accept": ["body"]
+                "accept": [
+                  "body"
+                ]
               }
             },
             "point": {
@@ -40,21 +42,47 @@
               "maxItems": 1,
               "x-solidcraft-selection": {
                 "version": 1,
-                "accept": ["sketch_point"]
+                "accept": [
+                  "sketch_point"
+                ]
               }
             },
             "insert_id": {
               "type": "string",
               "title": "Einpresshülse",
-              "enum": [
-                "m3-short",
-                "m3-standard",
-                "m4-short",
-                "m4-standard",
-                "m5-short",
-                "m5-standard"
-              ],
-              "default": "m3-standard"
+              "default": "m3-standard",
+              "oneOf": [
+                {
+                  "const": "m3-short",
+                  "title": "M3 × 4,0 Kurz (Tiefe 5,0 mm)",
+                  "x-solidcraft-icon": "m3-short.svg"
+                },
+                {
+                  "const": "m3-standard",
+                  "title": "M3 × 5,7 Standard (Tiefe 6,7 mm)",
+                  "x-solidcraft-icon": "m3-standard.svg"
+                },
+                {
+                  "const": "m4-short",
+                  "title": "M4 × 4,0 Kurz (Tiefe 5,0 mm)",
+                  "x-solidcraft-icon": "m4-short.svg"
+                },
+                {
+                  "const": "m4-standard",
+                  "title": "M4 × 8,1 Standard (Tiefe 9,1 mm)",
+                  "x-solidcraft-icon": "m4-standard.svg"
+                },
+                {
+                  "const": "m5-short",
+                  "title": "M5 × 5,8 Kurz (Tiefe 6,8 mm)",
+                  "x-solidcraft-icon": "m5-short.svg"
+                },
+                {
+                  "const": "m5-standard",
+                  "title": "M5 × 9,5 Standard (Tiefe 10,5 mm)",
+                  "x-solidcraft-icon": "m5-standard.svg"
+                }
+              ]
             },
             "manual_offset_mm": {
               "type": "number",
@@ -75,7 +103,7 @@
             },
             "melt_pocket_mm": {
               "type": "number",
-              "title": "Schmelztasche (Sackloch)",
+              "title": "Schmelztasche",
               "default": 1,
               "minimum": 0,
               "maximum": 3,
@@ -88,8 +116,57 @@
               "minimum": 0,
               "maximum": 1,
               "unit": "mm"
+            },
+            "material": {
+              "type": "string",
+              "title": "Filament-Material",
+              "enum": [
+                "pla",
+                "petg",
+                "abs_asa",
+                "pa_nylon"
+              ],
+              "default": "pla"
+            },
+            "nozzle_mm": {
+              "type": "number",
+              "title": "Düsendurchmesser",
+              "default": 0.4,
+              "minimum": 0.2,
+              "maximum": 0.8,
+              "unit": "mm"
+            },
+            "include_boss": {
+              "type": "boolean",
+              "title": "Stützdom erzeugen",
+              "default": false
+            },
+            "boss_wall_mm": {
+              "type": "number",
+              "title": "Stützdom-Wandstärke",
+              "default": 2,
+              "minimum": 1.2,
+              "maximum": 4,
+              "unit": "mm"
+            },
+            "boss_floor_mm": {
+              "type": "number",
+              "title": "Stützdom-Bodenstärke",
+              "default": 1,
+              "minimum": 0.6,
+              "maximum": 5,
+              "unit": "mm"
+            },
+            "through_diameter_mm": {
+              "type": "number",
+              "title": "Durchgangs-Ø (0 = automatisch)",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 6.5,
+              "unit": "mm"
             }
-          }
+          },
+          "x-solidcraft-icon": "icon.svg"
         },
         "slots": [
           {
@@ -100,6 +177,9 @@
       }
     ],
     "commands": [
+      "sketch.inspect",
+      "model.faces",
+      "solid.cylinder",
       "solid.hole"
     ],
     "limits": {
